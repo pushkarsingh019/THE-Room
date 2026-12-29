@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page</title>
+    <link rel="stylesheet" href="/kit/kit.css?v=__V__" />
+    <style>
+      :root {
+        --row: 28px;
+        --edge: color-mix(in srgb, var(--ink) 14%, transparent);
+        --margin: clamp(26px, 11vw, 68px);
+      }
+      body {
+        background: var(--surface);
+        font: 500 17px / var(--row) var(--font-body);
+      }
+      /* the paper itself: a fine grain, felt more than seen */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        background: url(grain.webp) 0 0 / 128px;
+      }
+      #sheet {
+        position: relative;
+        height: 100%;
+        overflow: hidden auto;
+        overflow-anchor: none;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--edge) transparent;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* the top margin of the sheet; the tools are in it while somebody writes */
+      #top {
+        flex: none;
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        height: 56px;
+        padding: 0 calc(var(--margin) - 9px);
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+        border-bottom: 1px solid transparent;
+      }
+      .writing .scrolled #top {
+        background: var(--surface);
+        border-color: var(--edge);
+      }
+      #tools {
+        display: flex;
+        gap: 2px;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.25s,
+          visibility 0.25s;
+      }
+      .writing #tools {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      #tools button {
+        width: min(38px, calc((100vw - 2 * var(--margin)) / 6));
+        height: 38px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        background: none;
+        box-shadow: none;
+        color: var(--inkSoft);
+        font-weight: 600;
+      }
+      #tools button:hover:enabled {
+        background: color-mix(in srgb, var(--ink) 6%, transparent);
+      }
+      #tools button[aria-pressed="true"] {
+        color: var(--ink);
+        background: color-mix(in srgb, var(--ink) 8%, transparent);
+        border-color: var(--edge);
+      }
+      #tools button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      #tools button:focus-visible,
+      .tick button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -3px;
+      }
+      #tools svg {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* the writing */
+      #paper {
+        flex: 1;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      .ProseMirror {
+        flex: 1;
+        padding: 0 var(--margin) 72px;
+        outline: none;
+        user-select: text;
+        -webkit-user-select: text;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-variant-ligatures: none;
+        caret-color: var(--ink);
+        cursor: text;
+      }
+      .ProseMirror ::selection {
+        background: color-mix(in srgb, var(--lit) 45%, transparent);
+      }
+      .ProseMirror p,
+      .ProseMirror h2 {
+        margin: 0;
+        min-height: var(--row);
+        unicode-bidi: plaintext; /* a line in Urdu or Hebrew begins on its own side */
+      }
+      .ProseMirror b {
+        font-weight: 650;
+      }
+      .ProseMirror > :first-child {
+        margin-bottom: 14px;
+        font-size: 31px;
+        font-weight: 640;
+        line-height: 36px;
+        letter-spacing: -0.02em;
+      }
+      .ProseMirror > h2 {
+        margin-top: 10px;
+        font-size: 20px;
+        font-weight: 640;
+        letter-spacing: -0.01em;
+      }
+      .point,
+      .tick {
+        position: relative;
+        padding-left: 27px;
+      }
+      .point::before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        top: calc(var(--row) / 2 - 2px);
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--inkSoft);
+      }
+      .tick button {
+        position: absolute;
+        left: -9px;
+        top: -3px;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .tick button::before {
+        content: "";
+        position: absolute;
+        inset: 9px;
+        border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+        border-radius: 3px;
+      }
+      .tick button:hover {
+        background: none;
+      }
+      .tick button:hover::before {
+        border-color: var(--ink);
+      }
+      /* ticked with a pen, and like any tick made with a pen it does not stay inside the box */
+      .tick svg {
+        position: absolute;
+        left: 7px;
+        top: 3px;
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 32;
+        stroke-dashoffset: 32;
+        opacity: 0;
+        transition: stroke-dashoffset 0.22s ease-out;
+      }
+      .tick.done svg {
+        opacity: 1;
+        stroke-dashoffset: 0;
+      }
+      .tick p {
+        transition: color 0.2s;
+      }
+      .tick.done p {
+        color: var(--inkSoft);
+        text-decoration: line-through 1px color-mix(in srgb, var(--inkSoft) 60%, transparent);
+      }
+      /* a sheet nobody has written on yet */
+      .bare > :first-child::before {
+        content: "Untitled";
+        float: left;
+        height: 0;
+        color: color-mix(in srgb, var(--inkSoft) 45%, transparent);
+        pointer-events: none;
+      }
+
+      /* where the other person is writing: there while they write, and gone when they stop */
+      #theirs {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 2;
+        width: 2px;
+        margin-left: -1px;
+        border-radius: 1px;
+        background: var(--who);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s;
+      }
+      #theirs.here {
+        opacity: 1;
+        transition-duration: 0.12s;
+      }
+      #theirs span {
+        position: absolute;
+        left: 0;
+        bottom: 100%;
+        padding: 0 6px;
+        border-radius: 5px 5px 5px 0;
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--who);
+        color: var(--ink);
+        font-size: 12px;
+        line-height: 17px;
+        white-space: nowrap;
+      }
+      #theirs.left span {
+        left: auto;
+        right: 0;
+        border-radius: 5px 5px 0 5px;
+      }
+
+      #word {
+        position: fixed;
+        z-index: 4;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100% - 28px);
+        padding: 8px 14px;
+        border: 1px solid var(--edge);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 14%, transparent);
+        font-size: 15px;
+        line-height: 21px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="sheet">
+      <div id="top">
+        <div id="tools" role="toolbar" aria-label="writing">
+          <button type="button" data-tool="heading" aria-label="heading" title="heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14M7 12h10" /></svg></button>
+          <button type="button" data-tool="point" aria-label="list" title="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M5 6v.01M5 12v.01M5 18v.01" /></svg></button>
+          <button type="button" data-tool="tick" aria-label="things to tick off" title="things to tick off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3.500-4M13 7h7M13 17h7M4.500 14.500h5v5h-5z" /></svg></button>
+          <button type="button" data-tool="bold" aria-label="bold" title="bold"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.4" d="M8 5h5a3.400 3.400 0 0 1 0 6.800H8zM8 11.800h6a3.600 3.600 0 0 1 0 7.200H8z" /></svg></button>
+          <button type="button" data-tool="italic" aria-label="italic" title="italic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 5H17M7 19h6.500M14 5l-4 14" /></svg></button>
+          <button type="button" data-tool="undo" aria-label="undo" title="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5L4.500 9l4 4M4.500 9h9.700a5.200 5.200 0 0 1 0 10.400H9" /></svg></button>
+        </div>
+      </div>
+      <div id="paper"><div id="theirs" aria-hidden="true"><span></span></div></div>
+    </div>
+    <div id="word" role="status" hidden></div>
+    <script type="module" src="main.js?v=__V__"></script>
+  </body>
+</html>

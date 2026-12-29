@@ -1,0 +1,1243 @@
+/* The room is a real place: a plaster wall, an oak table, and the light of two skies (painted by lifelike/). What is
+   drawn here are the things in it, and they behave like things: paper, glass, painted wood, soft shadows that fall
+   the way the light does. The controls stay quiet and out of the way. */
+
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  src: url(fonts/bricolage-grotesque-latin-opsz-normal.woff2) format("woff2-variations");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  src: url(fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2) format("woff2-variations");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Caveat Variable";
+  src: url(fonts/caveat-latin-wght-normal.woff2) format("woff2-variations");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --outside: #171310;
+  --surface: #fbf9f6;
+  --ink: #2a2320;
+  --inkSoft: #6d625b;
+  --accent: #c8552b;
+  /* the colour of anything that is lit: a lamp, a flame, something left for you */
+  --lit: #ffb84d;
+  --radius: 10px;
+  --line: rgb(42 35 32 / 0.14);
+  --font-body: "Bricolage Grotesque Variable", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --font-hand: "Caveat Variable", "Bradley Hand", cursive;
+  --paper1: #f7df7c;
+  --paper2: #f3b3bf;
+  --paper3: #b5dba6;
+  --paper4: #a9d0ea;
+  /* a thing lying on the table or held in the hand, near the eye */
+  --near: 0 1px 1px rgb(24 14 6 / 0.22), 0 10px 26px rgb(24 14 6 / 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--outside);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 8px;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2.5px solid var(--lit);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.icon {
+  flex: none;
+  display: block;
+  stroke-width: 1.7;
+}
+
+/* ---------------------------------------------------------------- the room */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overflow: clip; /* (what is only hidden the browser still scrolls, to a field or a button that gets the keyboard, and the room with it) */
+  background: var(--outside);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--ink);
+}
+/* the painted room, always exactly the size of the screen */
+.room-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.door {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 40px;
+  padding: 24px;
+  background: #1b1714;
+  color: #e9ddcd;
+  font: 500 clamp(20px, 3vw, 26px) / 1.3 var(--font-body);
+  text-align: center;
+}
+.door p {
+  margin: 0;
+}
+.room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 1000px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.shell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* walking in: it is dark until the room is there, and then the light comes up */
+.coming-in {
+  position: absolute;
+  inset: 0;
+  background: var(--outside);
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+.coming-in.gone {
+  opacity: 0;
+}
+/* the light of the wall, laid over what hangs on it */
+.things-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  z-index: 2147482000;
+}
+
+/* ---------------------------------------------------------------- things */
+
+/* (what is between the things lets the pointer through, to the lamps behind them) */
+.things {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.thing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  cursor: grab;
+  pointer-events: auto;
+  --lift: 0;
+  /* the shadow a thing throws on the wall: tight where it touches, wide and soft further out, leaning away from the
+     brighter window. It spreads when the thing is picked up. */
+  --cast: 0 1px 1.5px rgb(36 20 8 / 0.34), calc(var(--sx, 0px) * (0.5 + 1.6 * var(--lift))) calc(5px + 20px * var(--lift)) calc(9px + 24px * var(--lift))
+      rgb(36 20 8 / calc(0.3 - 0.04 * var(--lift))),
+    calc(var(--sx, 0px) * 1.6) calc(12px + 26px * var(--lift)) calc(30px + 30px * var(--lift)) rgb(36 20 8 / 0.16);
+}
+.thing.lifted {
+  --lift: 1;
+  will-change: transform;
+}
+.thing-body {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.4s ease;
+  animation: land 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.05);
+  }
+}
+.stage.dragging .thing {
+  cursor: grabbing;
+}
+.stage.dragging iframe {
+  pointer-events: none;
+}
+/* while a thing is in your hand, its handles get out of the way */
+.selection {
+  transition: opacity 0.2s;
+}
+.stage.dragging .selection .toolbar,
+.stage.dragging .selection-edge {
+  opacity: 0;
+}
+/* something the other person left while you were out: a warm light is on it until you have looked at it.
+   The light is still: nothing in the room flashes for attention. */
+.thing.fresh::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: rgb(255 200 110);
+  box-shadow: 0 0 34px 14px rgb(255 205 120 / 0.95), 0 0 110px 44px rgb(255 180 84 / 0.6);
+  pointer-events: none;
+}
+.fresh-tag {
+  position: absolute;
+  right: -24px;
+  top: -32px;
+  z-index: 2147482500;
+  transform: rotate(4deg) translateZ(0); /* (drawn level and then turned, or the joins in its border would show) */
+  padding: 4px 14px 6px;
+  /* a slip torn off a sheet: its two ends are a picture, and the paper between them is as long as the words */
+  border: 0 solid transparent;
+  border-image: url(wall/paper/slip.webp) 0 104 fill / 0 26px / 6px;
+  color: #2b2432;
+  font: 600 24px/1 var(--font-hand);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: fade 0.5s ease 1.2s backwards;
+}
+
+/* ---------------------------------------------------------------- faces */
+
+/* each person's window: their own sky outside it, and their face in it when the camera is on */
+.tile-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0d0f16;
+}
+.tile-sky,
+.tile-face video {
+  position: absolute;
+  left: -3%;
+  top: -3%;
+  width: 106%;
+  height: 106%;
+  object-fit: cover;
+  /* what is behind the glass is further off than the wall, so it slips a little as you move */
+  transform: translate3d(calc(var(--ex, 0) * -0.16px), calc(var(--ez, 0) * 0.16px), 0);
+}
+.tile-face video {
+  background: #0d0f16;
+  transition: opacity 0.6s ease;
+}
+.tile-face video.mirror {
+  transform: translate3d(calc(var(--ex, 0) * -0.16px), calc(var(--ez, 0) * 0.16px), 0) scaleX(-1);
+}
+.tile-avatar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* you are on the sofa, but the camera has not found you for a while */
+.tile-unseen {
+  position: absolute;
+  inset: 24% 8% auto;
+  text-align: center;
+  font: 500 27px/1.1 var(--font-hand);
+  color: #fff;
+  text-shadow: 0 1px 7px rgb(10 14 26 / 0.75);
+  pointer-events: none;
+  animation: unseen 0.8s ease both;
+}
+@keyframes unseen {
+  from {
+    opacity: 0;
+  }
+}
+.tile-foot {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.tile-foot > * {
+  pointer-events: auto;
+}
+.tile-gap {
+  flex: 1;
+  pointer-events: none;
+}
+.tile-name,
+.tile-controls button {
+  min-width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: 21px;
+  background: rgb(24 19 16 / 0.56);
+  color: #fff;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  transition: background-color 0.18s;
+}
+.tile-controls {
+  display: flex;
+  gap: 8px;
+}
+.tile-controls button {
+  width: 42px;
+  padding: 0;
+}
+button.tile-name:hover,
+.tile-controls button:hover {
+  background: rgb(24 19 16 / 0.78);
+}
+.tile-controls button.on,
+button.tile-name.on {
+  background: var(--lit);
+  color: var(--ink);
+}
+.tile-controls .icon {
+  width: 21px;
+  height: 21px;
+}
+
+/* typed words: a slip of paper under the window of whoever said them */
+.words {
+  position: absolute;
+  inset: 0;
+  z-index: 2147482600;
+  pointer-events: none;
+}
+.bubbles {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: default;
+}
+.bubble {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(36 20 8 / 0.28), 0 8px 22px rgb(36 20 8 / 0.24);
+  padding: 11px 9px 12px 17px;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 500;
+  animation: say 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  user-select: text;
+  -webkit-user-select: text;
+  overflow-wrap: anywhere;
+}
+.bubble button {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--inkSoft);
+}
+.bubble button:hover {
+  background: rgb(42 35 32 / 0.08);
+  color: var(--ink);
+}
+.bubble.typing {
+  gap: 7px;
+  padding: 17px 19px;
+  align-items: center;
+}
+.bubble.typing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--inkSoft);
+  animation: dot 1.5s ease-in-out infinite;
+}
+.bubble.typing i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.bubble.typing i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes say {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- the picked thing */
+
+.selection {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+/* a light line with a dark one round it, so it shows on anything */
+.selection-edge {
+  position: absolute;
+  inset: calc(-7px * var(--k));
+  border: calc(2px * var(--k)) solid #fff;
+  border-radius: calc(8px * var(--k));
+  box-shadow: 0 0 0 calc(1px * var(--k)) rgb(30 18 8 / 0.55), inset 0 0 0 calc(1px * var(--k)) rgb(30 18 8 / 0.3);
+  animation: fade 0.15s;
+}
+.handle {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 50%;
+  pointer-events: auto;
+  transform: scale(var(--k));
+  box-shadow: 0 0 0 1px rgb(30 18 8 / 0.16), 0 3px 9px rgb(30 18 8 / 0.34);
+  touch-action: none;
+}
+.handle .icon {
+  pointer-events: none;
+}
+.handle.resize {
+  right: calc(-7px * var(--k));
+  bottom: calc(-7px * var(--k));
+  cursor: nwse-resize;
+}
+.handle.rotate {
+  left: 50%;
+  top: calc(-42px * var(--k));
+  cursor: grab;
+}
+@media (pointer: coarse) {
+  .handle {
+    width: 38px;
+    height: 38px;
+    margin: -19px;
+  }
+  .handle.rotate {
+    top: calc(-52px * var(--k));
+  }
+}
+.toolbar {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 22px * var(--k));
+  transform: translateX(-50%) scale(var(--k));
+  transform-origin: 50% 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgb(30 18 8 / 0.08), var(--near);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.toolbar.above {
+  top: auto;
+  bottom: calc(100% + 68px * var(--k));
+  transform-origin: 50% 100%;
+}
+.toolbar button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.toolbar button:hover {
+  background: rgb(42 35 32 / 0.08);
+}
+.toolbar .swatch {
+  width: 24px;
+  height: 24px;
+  margin: 7px 5px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(30 18 8 / 0.2);
+}
+.toolbar .swatch.paper1:hover {
+  background: var(--paper1);
+}
+.toolbar .swatch.paper2:hover {
+  background: var(--paper2);
+}
+.toolbar .swatch.paper3:hover {
+  background: var(--paper3);
+}
+.toolbar .swatch.paper4:hover {
+  background: var(--paper4);
+}
+.toolbar .swatch.on {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+
+/* the two pointers resting in the same place */
+.meeting {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  margin: -170px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 140 / 0.9), rgb(255 184 92 / 0.4) 38%, rgb(255 170 70 / 0));
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  z-index: 2147483050;
+  animation: warm 1.1s ease both;
+}
+.meeting::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 206 120 / 0.55), rgb(255 180 80 / 0));
+}
+@keyframes warm {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* the other person's pointer: a spot of their colour, like a fingertip on the wall */
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2147483100;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.08s linear;
+  animation: fade 0.3s;
+}
+.cursor-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border-radius: 50%;
+  background: var(--who);
+  box-shadow: 0 0 0 2.5px #fff, 0 3px 9px 2px rgb(30 18 8 / 0.42);
+  transform: scale(var(--k));
+}
+.cursor.touch .cursor-dot {
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+}
+.cursor-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--k)) translate(13px, 11px);
+  pointer-events: auto;
+  background: var(--who);
+  color: var(--on-who, var(--ink));
+  font: 550 14px/1 var(--font-body);
+  padding: 5px 9px 6px;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgb(30 18 8 / 0.34);
+  white-space: nowrap;
+}
+.cursor-name.on {
+  box-shadow: 0 0 0 2.5px var(--lit);
+}
+
+/* ---------------------------------------------------------------- the drawer and the typing slip, on the table */
+
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 24px));
+  height: 50px;
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  z-index: 20;
+  user-select: none;
+  transition: opacity 1.2s ease;
+}
+/* during a film the furniture steps back, until you reach for it */
+.film-on .bar:not(:hover):not(:focus-within) {
+  opacity: 0.66;
+}
+.bar-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 13px;
+  box-shadow: var(--near);
+  transition:
+    transform 0.16s,
+    background-color 0.16s;
+}
+.bar-btn:hover {
+  background: #fff;
+}
+.bar-btn:active,
+.drawer-btn.on {
+  transform: translateY(1px);
+}
+.drawer-btn {
+  padding: 0 18px 0 15px;
+  font: 550 18px/1 var(--font-body);
+}
+.drawer-btn > span {
+  padding-bottom: 1px;
+}
+.speak {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  background: var(--surface);
+  border-radius: 13px;
+  box-shadow: var(--near);
+  padding: 0 5px 0 17px;
+  animation: slip-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes slip-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.speak input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: 17px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.speak input::placeholder {
+  color: var(--inkSoft);
+  opacity: 1;
+}
+/* alone in the room, a few words beside the drawer say how things get in */
+.speak-gap {
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: center;
+  padding: 8px 13px 9px;
+  border-radius: 11px;
+  background: rgb(24 19 16 / 0.6);
+  color: #fff;
+  font: 450 15px/1.25 var(--font-body);
+  pointer-events: none;
+}
+.speak-gap + .bar-btn {
+  margin-left: auto;
+}
+.send {
+  width: 40px;
+  height: 40px;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  transition: background-color 0.15s;
+}
+.send:not(:disabled):hover {
+  background: rgb(200 85 43 / 0.12);
+}
+.send:disabled {
+  color: color-mix(in srgb, var(--ink) 30%, var(--surface));
+  cursor: default;
+}
+
+/* the open drawer: everything laid out in it (what it is made of is in wall/drawer.css) */
+.panel {
+  position: fixed;
+  left: max(12px, calc(50vw - 320px));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 62px);
+  width: min(384px, calc(100vw - 30px));
+  max-height: min(calc(100vh - 90px), 620px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: 21;
+  animation: slide-open 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+  touch-action: pan-y;
+  transform-origin: 0 100%;
+}
+@keyframes slide-open {
+  from {
+    transform: translateY(18px) scale(0.98);
+    opacity: 0;
+  }
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -4px 0 8px -6px;
+}
+.panel h2 {
+  margin: 0;
+  padding-bottom: 1px;
+  font: 600 21px/1 var(--font-body);
+}
+.drawer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.pull {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  min-height: 92px;
+  padding: 8px 2px 9px;
+  border-radius: 12px;
+  color: var(--ink);
+  font: 500 14.5px/1.15 var(--font-body);
+  text-align: center;
+}
+.pull-emoji {
+  font-size: 38px;
+  line-height: 50px;
+}
+.ghost {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--inkSoft);
+  flex: none;
+}
+.ghost:hover {
+  background: rgb(42 35 32 / 0.08);
+  color: var(--ink);
+}
+.solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 550;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.solid:not(:disabled):hover {
+  background: #43382f;
+}
+.solid:disabled {
+  background: rgb(42 35 32 / 0.1);
+  color: rgb(42 35 32 / 0.5);
+  cursor: default;
+}
+.solid.wide {
+  width: 100%;
+  height: 48px;
+}
+.danger {
+  padding: 0 13px;
+  height: 42px;
+  border-radius: 11px;
+  background: #a8321a;
+  color: #fff;
+  font-weight: 550;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.hint {
+  margin: 0 2px 12px;
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.5;
+  color: var(--inkSoft);
+}
+.hint.warn {
+  margin-top: 12px;
+  color: #a8321a;
+  font-weight: 550;
+}
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+.field-row input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid rgb(42 35 32 / 0.24);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  padding: 0 13px;
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.field-row input::placeholder {
+  color: var(--inkSoft);
+  opacity: 1;
+}
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.sticker-grid button {
+  aspect-ratio: 1;
+  padding: 11px;
+  border-radius: 12px;
+}
+.sticker-grid button:hover,
+.emoji-row button:hover {
+  background: rgb(42 35 32 / 0.07);
+}
+.sticker-grid img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  display: block;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sticker-grid button:hover img {
+  transform: scale(1.06);
+}
+.emoji-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  margin: 8px 0 12px;
+}
+.emoji-row button {
+  display: grid;
+  place-items: center;
+  padding: 4px 0;
+  border-radius: 10px;
+}
+.emoji-row img,
+.emoji-row .thumb {
+  width: 34px;
+  height: 34px;
+}
+.box-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.box-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+}
+.box-list li + li {
+  border-top: 1px solid var(--line);
+}
+.box-who {
+  flex: 1;
+  min-width: 0;
+  font: 500 16px/1.2 var(--font-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  color: var(--ink);
+}
+.thumb.emoji {
+  font-size: 30px;
+}
+.thumb.note {
+  position: static;
+  padding: 5px;
+  font: 600 13px/1.05 var(--font-hand);
+  color: #2b2432;
+  border-radius: 1px;
+  box-shadow: 0 0.5px 1px rgb(36 20 8 / 0.35), 1px 3px 4px rgb(36 20 8 / 0.2);
+  display: block;
+}
+.thumb.note::before,
+.thumb.note::after {
+  content: none;
+}
+.qr {
+  width: min(230px, 70%);
+  margin: 4px auto 16px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* camera and sound */
+.devices {
+  display: grid;
+  gap: 14px;
+}
+.devices section {
+  display: grid;
+  gap: 1px;
+}
+.devices h3 {
+  margin: 0 10px 4px;
+  font: 600 15px/1.2 var(--font-body);
+  color: var(--inkSoft);
+}
+.devices .hint {
+  margin: 6px 10px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  text-align: left;
+  font: 500 16px/1.25 var(--font-body);
+}
+.choice:hover {
+  background: rgb(42 35 32 / 0.07);
+}
+/* a small lamp in front of each: the one in use is lit */
+.choice i {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgb(42 35 32 / 0.34);
+}
+.choice.on i {
+  background: radial-gradient(circle at 42% 38%, #fff6dd, var(--lit) 62%);
+  box-shadow: inset 0 0 0 1.5px #b9771f, 0 0 9px 1px rgb(255 184 77 / 0.7);
+}
+.choice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.try {
+  justify-self: start;
+  margin: 8px 10px 0;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 11px;
+  background: rgb(42 35 32 / 0.08);
+  font: 550 15px/1 var(--font-body);
+}
+.try:hover {
+  background: rgb(42 35 32 / 0.14);
+}
+.level {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 10px 2px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #2a2320;
+}
+.level i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgb(255 214 150 / 0.16);
+}
+.level i.on {
+  background: radial-gradient(circle at 42% 38%, #fff6dd, var(--lit) 62%);
+  box-shadow: 0 0 9px 1px rgb(255 184 77 / 0.6);
+}
+
+/* ---------------------------------------------------------------- looking closer, notices */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgb(16 12 9 / 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: fade 0.25s;
+  cursor: zoom-out;
+}
+.lightbox img {
+  max-width: 92vw;
+  max-height: 88vh;
+  padding: 14px;
+  background: #fbf9f4;
+  /* the light on the print's border, and the thickness of the paper */
+  border: 0 solid transparent;
+  border-image: url(wall/paper/bend-print.webp) 40 110 110 fill / 40px 110px 110px;
+  box-shadow: inset 0 0.5px 0 #fff, inset 0 -1px 0.5px rgb(60 40 20 / 0.22), 0 2px 3px rgb(0 0 0 / 0.4), 0 30px 90px rgb(0 0 0 / 0.6);
+  animation: come-close 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.lightbox .note.big {
+  position: relative;
+  width: min(80vw, 560px);
+  min-height: 300px;
+  font-size: 40px;
+  white-space: pre-wrap;
+  max-height: 86vh;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 40px 38px 48px;
+  /* (the light lies on the sheet itself, not in a layer over it, so that it stays where it is while you scroll) */
+  border: 0 solid transparent;
+  border-image: url(wall/paper/bend-one.webp) 40 110 110 fill / 40px 110px 110px;
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 78px), calc(100% - 0.8px) calc(100% - 32px), calc(100% - 1.2px) calc(100% - 25px), calc(100% - 2px) calc(100% - 18px), calc(100% - 3.3px) calc(100% - 12px),
+    calc(100% - 5.3px) calc(100% - 7px), calc(100% - 21px) calc(100% - 3.2px), calc(100% - 38px) calc(100% - 1.3px), calc(100% - 56px) calc(100% - 0.5px), calc(100% - 94px) 100%, 0 100%
+  );
+  animation: come-close 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.lightbox .note.big::before,
+.lightbox .note.big::after {
+  content: none;
+}
+@keyframes come-close {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.notices {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 40;
+  pointer-events: none;
+  width: min(520px, calc(100vw - 28px));
+}
+.notice {
+  pointer-events: auto;
+  background: rgb(24 19 16 / 0.82);
+  color: #fff;
+  border-radius: 13px;
+  box-shadow: 0 8px 26px rgb(24 14 6 / 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 10px 17px 11px;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  animation: say 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.notice.tap {
+  background: var(--lit);
+  color: var(--ink);
+}
+
+/* your camera and microphone, within reach of a thumb: only where there is no mouse to go and find the tile */
+.bar-call {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  gap: 10px;
+}
+.bar-call button {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--near);
+}
+.bar-call button.on {
+  background: var(--lit);
+}
+/* also on the bar while you sit at the table (your own head is in front of your window) and while the drawer is open
+   (it lies over the window on the left) */
+.bar-call.beside {
+  display: flex;
+}
+@media (pointer: coarse) {
+  .bar-call {
+    display: flex;
+  }
+}
+/* with a mouse they stand beside the typing slip, not over the table */
+@media (pointer: fine) and (min-width: 1250px) {
+  .bar-call.beside {
+    right: auto;
+    left: calc(100% + 12px);
+    bottom: 0;
+  }
+}
+@media (max-width: 520px) {
+  .drawer-btn > span {
+    display: none;
+  }
+  .drawer-btn {
+    padding: 0 17px;
+  }
+  .bar-btn {
+    padding: 0 15px;
+  }
+  .speak-gap {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------- as an app of its own */
+
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px); /* read by the store, so the room keeps clear of it as the bar does */
+}
+/* pulling down moves the room, it never loads the page again */
+html {
+  overscroll-behavior: none;
+}
+/* "keep it handy" takes two lines on a phone: its picture still stands in line with the others */
+.pull {
+  justify-content: flex-start;
+}
+/* a finger resting on something picks it up: the phone's own menu stays away, except on a photo you are looking at closely */
+.stage {
+  -webkit-touch-callout: none;
+}
+.lightbox img {
+  -webkit-touch-callout: default;
+}
+/* In Chrome and Edge on a computer the app's title bar can be hidden, and the wall then goes up to the top edge.
+   What is left of the bar is still where the window is held to move it, and the notices keep below its buttons. */
+.window-top {
+  display: none;
+}
+@media (display-mode: window-controls-overlay) {
+  .window-top {
+    display: block;
+    position: fixed;
+    z-index: 50;
+    left: env(titlebar-area-x, 0px);
+    top: env(titlebar-area-y, 0px);
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 32px);
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+  .notices {
+    top: calc(env(titlebar-area-height, 32px) + 8px);
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Watch",
+  "icon": "🎬",
+  "w": 640,
+  "h": 398,
+  "single": true,
+  "allow": ["autoplay", "fullscreen", "encrypted-media", "picture-in-picture"],
+  "net": {
+    "script": ["https://www.youtube.com"],
+    "frame": ["https://www.youtube-nocookie.com", "https://www.youtube.com"],
+    "img": ["https://i.ytimg.com"]
+  }
+}

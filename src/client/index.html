@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#171310" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Our room" />
+    <title>Our room</title>
+    <!-- the server writes this one for the person who asks: Chrome sends their cookie because of the crossorigin, and
+         for Safari the server adds a pass to the address -->
+    <link rel="manifest" href="app.webmanifest" crossorigin="use-credentials" />
+    <link rel="icon" href="icon.svg?v=__V__" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png?v=__V__" />
+    <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="modulepreload" href="app.js?v=__V__" />
+    <link rel="stylesheet" href="app.css?v=__V__" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="window-top"></div>
+    <script type="module" src="app.js?v=__V__"></script>
+  </body>
+</html>

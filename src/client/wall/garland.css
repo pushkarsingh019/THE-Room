@@ -1,0 +1,159 @@
+/* The string of lamps along the top of the wall: one for every day the two of you were here together. */
+
+.garland {
+  position: absolute;
+  inset: 0;
+  /* by day a lamp is clear glass with a thread of orange in it; as it gets dark the light in it takes over */
+  --lit-up: min(1, var(--dark, 0) * 2.4);
+}
+.garland canvas {
+  position: absolute;
+  pointer-events: none;
+}
+/* the light on the wall is white by day and falls the way it falls on everything else; at night the lamps are the light */
+.string-shadow {
+  transform: translateX(calc(var(--sx, 0px) * 0.5));
+  opacity: calc(1 - 0.9 * var(--dark, 0));
+}
+.string,
+.lamps-plain {
+  filter: brightness(calc((0.08 + 0.92 * var(--wall-light, 1)) * (1 - 0.3 * var(--dark, 0)))) sepia(calc(0.9 * var(--dark, 0))) saturate(calc(1 + 0.8 * var(--dark, 0)))
+    hue-rotate(calc(-7deg * var(--dark, 0)));
+}
+.lamps {
+  position: absolute;
+  inset: 0;
+}
+.lamp,
+.light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+/* as it gets dark the daylight goes from the glass; but the lit ones cover them long before these begin to go, or the wall
+   would be seen through the sockets */
+.lamp {
+  pointer-events: auto;
+  opacity: calc(1 - 1.6 * max(0, var(--dark, 0) - 0.5));
+}
+/* (until it comes on, a lamp that is just being hung is all there is of it) */
+.lamp.lamp-new {
+  opacity: 1;
+}
+/* Four bulbs side by side in each picture, framed round the place where the cable goes through (LAMP in art/lamps.py). Each
+   has its background written out whole: Safari's engine did not show the lit ones when only the address was different. Only
+   which bulb it is stands by itself: with a sum inside it, Chrome painted the whole string again at every move of the mouse. */
+.lamp i,
+.light i {
+  position: absolute;
+  left: -14px;
+  top: -6px;
+  width: 28px;
+  height: 47px;
+  transform-origin: 14px 6px;
+}
+.lamp i {
+  background: url(wall/lamps/unlit.webp) 0 0 / 112px 47px no-repeat;
+  background-position-x: calc(var(--kind) * -28px);
+}
+.lamps-lit i {
+  background: url(wall/lamps/lit.webp) 0 0 / 112px 47px no-repeat;
+  background-position-x: calc(var(--kind) * -28px);
+}
+.lamps-low i {
+  background: url(wall/lamps/low.webp) 0 0 / 112px 47px no-repeat;
+  background-position-x: calc(var(--kind) * -28px);
+}
+.lamps-lit {
+  opacity: var(--lit-up);
+  transition: opacity 1.4s ease;
+}
+.lamps-low {
+  display: none;
+  opacity: 0;
+  transition: opacity 1.4s ease, display 1.4s allow-discrete;
+}
+.lamp-glow {
+  opacity: calc(0.1 + 0.9 * var(--dark, 0));
+  transition: opacity 1.4s ease;
+}
+/* with a film on they are turned low */
+.room.cinema .lamps-lit {
+  opacity: 0;
+}
+.room.cinema .lamps-low {
+  display: block;
+  opacity: 1;
+}
+@starting-style {
+  .room.cinema .lamps-low {
+    opacity: 0;
+  }
+}
+.room.cinema .lamp-glow {
+  opacity: 0.22;
+}
+
+/* a lamp that is hung while you are both watching: the others make room, it swings a little, and then it comes on */
+.garland.hanging .lamp:not(.lamp-new),
+.garland.hanging .light:not(.lamp-new) {
+  transition: transform 1.2s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.lamp.lamp-new i {
+  animation: lamp-hung 2.6s ease-out both;
+  animation-delay: calc(var(--i) * 0.3s + 0.5s);
+}
+.light.lamp-new i {
+  animation:
+    lamp-hung 2.6s ease-out both,
+    lamp-on 1.8s ease both;
+  animation-delay: calc(var(--i) * 0.3s + 0.5s), calc(var(--i) * 0.3s + 1.9s);
+}
+@keyframes lamp-hung {
+  0% {
+    opacity: 0;
+    transform: rotate(15deg);
+  }
+  16% {
+    opacity: 1;
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  52% {
+    transform: rotate(5deg);
+  }
+  74% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lamp-on {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.5;
+  }
+  30% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.garland.hanging .lamp-glow {
+  animation: fade 1.8s ease 2s backwards;
+}
+/* the shadows are drawn where the lamps will be, so they wait until those are nearly there */
+.garland.hanging .string-shadow {
+  animation: fade 0.9s ease 0.6s backwards;
+}
+.garland.first .string,
+.garland.first .string-shadow {
+  animation: fade 1.1s ease-out backwards;
+}

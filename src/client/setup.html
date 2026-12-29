@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A new room</title>
+    <style>
+      @font-face {
+        font-family: "Bricolage Grotesque Variable";
+        src: url(fonts/bricolage-grotesque-latin-opsz-normal.woff2) format("woff2-variations");
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Caveat Variable";
+        src: url(fonts/caveat-latin-wght-normal.woff2) format("woff2-variations");
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      :root {
+        --ink: #2a2320;
+        --soft: #6d625b;
+        --lit: #ffb84d;
+        --line: rgb(42 35 32 / 0.2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      /* the room itself is behind the page, in the morning, with nothing in it yet */
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 28px 16px;
+        background: #cbbba6 url(room/welcome.webp) 50% 60% / cover fixed;
+        color: var(--ink);
+        font: 450 17px/1.5 "Bricolage Grotesque Variable", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+      }
+      main {
+        width: min(500px, 100%);
+        background: #fbf9f6;
+        border-radius: 22px;
+        box-shadow: 0 2px 4px rgb(24 14 6 / 0.2), 0 30px 90px rgb(24 14 6 / 0.4);
+        padding: 34px 32px 30px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-weight: 600;
+        font-size: 36px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 18px;
+        color: var(--soft);
+      }
+      /* the two names, as they will be cut into the table */
+      #plate {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4px 14px;
+        margin: 4px 0 16px;
+        min-height: 60px;
+        font: 600 52px/1.1 "Caveat Variable", "Bradley Hand", cursive;
+        overflow-wrap: anywhere;
+      }
+      #plate b {
+        padding: 0 4px;
+        font-weight: 600;
+        border-bottom: 5px solid var(--line);
+        border-radius: 2px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 440px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 28px 22px 24px;
+        }
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 14px 0 6px;
+      }
+      label small {
+        font-weight: 450;
+        font-size: inherit;
+        color: var(--soft);
+      }
+      .light {
+        margin: 12px 0 0;
+        font-size: 15px;
+        color: var(--soft);
+      }
+      input[type="text"] {
+        width: 100%;
+        height: 48px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        padding: 0 14px;
+        font: inherit;
+        color: inherit;
+      }
+      input[type="text"]::placeholder {
+        color: var(--soft);
+        opacity: 1;
+      }
+      input[type="text"]:focus,
+      button:focus-visible,
+      .swatches input:focus-visible + span {
+        outline: 2.5px solid var(--lit);
+        outline-offset: 2px;
+      }
+      .swatches {
+        display: flex;
+        gap: 9px;
+        margin-top: 8px;
+      }
+      .swatches label {
+        margin: 0;
+      }
+      .swatches input {
+        position: absolute;
+        opacity: 0;
+      }
+      .swatches span {
+        display: block;
+        width: 27px;
+        height: 27px;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+      .swatches input:checked + span {
+        box-shadow: 0 0 0 2.5px #fbf9f6, 0 0 0 5px var(--ink);
+      }
+      button {
+        font: inherit;
+        font-weight: 550;
+        border: 0;
+        border-radius: 13px;
+        cursor: pointer;
+        height: 52px;
+        padding: 0 22px;
+        background: var(--ink);
+        color: #fff;
+      }
+      button:hover {
+        background: #43382f;
+      }
+      button.wide {
+        width: 100%;
+        margin-top: 26px;
+        font-size: 18px;
+      }
+      button.soft {
+        background: rgb(42 35 32 / 0.08);
+        color: var(--ink);
+        height: 38px;
+        padding: 0 14px;
+        font-size: 15px;
+        flex: none;
+      }
+      button.soft:hover {
+        background: rgb(42 35 32 / 0.14);
+      }
+      .error {
+        color: #a8321a;
+        font-weight: 550;
+        margin-top: 12px;
+        min-height: 1.5em;
+      }
+      /* each person's way in is a key */
+      .link {
+        display: grid;
+        grid-template-columns: 46px 1fr;
+        gap: 4px 12px;
+        align-items: center;
+        margin: 12px 0;
+        padding: 14px 16px 16px;
+        border-radius: 16px;
+        background: rgb(42 35 32 / 0.06);
+      }
+      .link svg {
+        grid-row: span 2;
+      }
+      .link b {
+        font-weight: 600;
+        font-size: 20px;
+        line-height: 1.1;
+      }
+      .link div {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-width: 0;
+      }
+      .link code {
+        flex: 1;
+        min-width: 0;
+        font: 12.5px ui-monospace, monospace;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--soft);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form id="form">
+        <h1>A new room</h1>
+        <p>A small place for the two of you. Nobody else can come in.</p>
+
+        <div id="plate" aria-hidden="true"></div>
+
+        <div class="pair">
+          <div>
+            <label for="a">Your name</label>
+            <input id="a" type="text" maxlength="40" autocomplete="off" required />
+            <div class="light">the colour of your cushion</div>
+            <div class="swatches" id="a-colors"></div>
+          </div>
+          <div>
+            <label for="b">Their name</label>
+            <input id="b" type="text" maxlength="40" autocomplete="off" required />
+            <div class="light">and of theirs</div>
+            <div class="swatches" id="b-colors"></div>
+          </div>
+        </div>
+
+        <label for="room">What is the room called? <small>(you can leave this empty)</small></label>
+        <input id="room" type="text" maxlength="60" autocomplete="off" placeholder="your two names" />
+
+        <button class="wide">Make our room</button>
+        <div class="error" id="error" role="alert"></div>
+      </form>
+
+      <section id="done" hidden>
+        <h1>Two keys</h1>
+        <p>
+          One for each of you. Opening a key on a phone or laptop lets that device in from then on. Send the second one to them privately, and keep both somewhere safe: whoever
+          holds a key comes in as that person.
+        </p>
+        <p id="only-here" hidden>For now the room only answers on this computer. To be both of you here, open the second key in a private window.</p>
+        <p>Both are shown only now. If one gets lost, the README says how to see them again.</p>
+        <div class="link">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+            <g transform="rotate(-38 24 24)" stroke="#4a392d" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 14a10 10 0 1 0 9.5 13h5v4h5v-4h3v4h5v-9H23a10 10 0 0 0-9.5-8z" fill="#fff" /><circle cx="12.5" cy="24" r="3.2" fill="#4a392d" /></g>
+          </svg>
+          <b id="a-name"></b>
+          <div><code id="a-link"></code><button class="soft" type="button" data-copy="a-link">copy</button></div>
+        </div>
+        <div class="link">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+            <g transform="rotate(-38 24 24)" stroke="#4a392d" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 14a10 10 0 1 0 9.5 13h5v4h5v-4h3v4h5v-9H23a10 10 0 0 0-9.5-8z" fill="#fff" /><circle cx="12.5" cy="24" r="3.2" fill="#4a392d" /></g>
+          </svg>
+          <b id="b-name"></b>
+          <div><code id="b-link"></code><button class="soft" type="button" data-copy="b-link">copy</button></div>
+        </div>
+        <button class="wide" id="enter">Go in</button>
+      </section>
+    </main>
+    <script type="module" src="setup.js?v=__V__"></script>
+  </body>
+</html>

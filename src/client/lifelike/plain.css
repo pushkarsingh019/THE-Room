@@ -1,0 +1,10 @@
+/* Where the room cannot be painted (no WebGL here, or the graphics chip has let go of it for a moment): a still picture of
+   it, empty, by day and at night (art/plain.mjs). They are only fetched when they are needed. The furniture stands in it
+   as pictures, see pieces/Front.tsx. */
+.room-picture[hidden] + .room { box-shadow: 0 0 0 2000px #b3a690; }
+.room-picture[hidden] + .room::before,
+.room-picture[hidden] + .room::after {
+  content: ""; position: absolute; left: -600px; top: -500px; width: 2800px; height: 1800px; z-index: -1; pointer-events: none;
+  background: #cdbfac url("/room/plain-day.webp") 0 0 / 100% 100%;
+}
+.room-picture[hidden] + .room::after { background: url("/room/plain-night.webp") 0 0 / 100% 100%; opacity: var(--dark); }

@@ -1,0 +1,49 @@
+{
+  "name": "room",
+  "description": "A private place for two people in different countries: one lifelike room, a call, and things on the wall",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.14",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "dev": "bun scripts/build.ts && ROOM_DATA=./.devdata ROOM_PORT=${ROOM_PORT:-4577} ROOM_ACT_PORT=${ROOM_ACT_PORT:-4578} bun src/server/main.ts",
+    "links": "ROOM_DATA=./.devdata ROOM_PORT=${ROOM_PORT:-4577} bun src/server/main.ts links",
+    "start": "bun src/server/main.ts",
+    "test": "bun test tests/unit",
+    "e2e": "bun scripts/build.ts && node --test --test-concurrency=1 tests/e2e/*.test.mjs",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@tensorflow/tfjs-backend-webgl": "4.22.0",
+    "@tensorflow/tfjs-converter": "4.22.0",
+    "@tensorflow/tfjs-core": "4.22.0",
+    "chess.js": "^1.4.0",
+    "leaflet": "1.9.4",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-transform": "1.13.0",
+    "prosemirror-view": "1.44.4",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yjs": "13.6.33"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "nanoid": "^3.3.20",
+    "katex": "^0.19.4",
+    "lodash-es": "^4.18.1"
+  }
+}

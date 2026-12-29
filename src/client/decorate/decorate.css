@@ -1,0 +1,107 @@
+/* Decorating: the tray that lies on the near edge of the table, and the handles of the piece in hand. */
+
+/* while it is out, the drawer and the typing slip are put aside; your camera and microphone stay within reach, over it */
+.decorating .bar > :not(.bar-call) { display: none; }
+.decorating .bar { width: auto; left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; bottom: calc(var(--tray, 180px) + 10px); height: 0; }
+.decorating .bar-call, .decorating .bar-call.beside { left: auto; right: 0; bottom: 0; }
+/* a board would keep every press on it to itself */
+.decorating iframe { pointer-events: none; }
+
+.tray {
+  position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(1060px, calc(100vw - 24px)); padding: 10px 14px 12px;
+  display: grid; grid-template: "ask head" auto "ask row" auto / minmax(230px, 300px) minmax(0, 1fr); gap: 6px 20px;
+  color: var(--ink); background: var(--surface); border-radius: 18px;
+  box-shadow: 0 0 0 1px rgb(30 18 8 / 0.06), 0 2px 4px rgb(24 14 6 / 0.2), 0 22px 60px rgb(24 14 6 / 0.42);
+  z-index: 21; user-select: none; -webkit-user-select: none; touch-action: none; animation: tray-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes tray-in { from { transform: translate(-50%, 40px); opacity: 0; } }
+.tray-head { grid-area: head; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tray-ask { grid-area: ask; align-self: center; min-width: 0; }
+.tray-row { grid-area: row; display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; margin: 0 -6px; padding: 0 6px; animation: fade 0.18s; }
+.tray-row::-webkit-scrollbar { display: none; }
+/* there is more that way */
+.tray-row { --from: 0px; --to: 0px; }
+.tray-row[data-more~="left"] { --from: 44px; }
+.tray-row[data-more~="right"] { --to: 44px; }
+.tray-row[data-more]:not([data-more=""]) { mask-image: linear-gradient(to right, transparent, #000 var(--from), #000 calc(100% - var(--to)), transparent); }
+.tray-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; margin-left: -6px; overflow-x: auto; scrollbar-width: none; }
+.tray-tabs span { white-space: pre; }
+.tray-tabs button { padding: 0 11px; height: 38px; font: 550 15.5px/1 var(--font-body); color: var(--inkSoft); white-space: nowrap; border-radius: 10px; }
+.tray-tabs button:hover { color: var(--ink); }
+.tray-tabs button[aria-selected="true"] { color: var(--ink); background: rgb(42 35 32 / 0.08); }
+.tray-undo { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 11px; color: var(--inkSoft); font: 550 15px/1 var(--font-body); }
+.tray-undo:hover { color: var(--ink); background: rgb(42 35 32 / 0.07); }
+.tray .solid { height: 38px; padding: 0 17px; }
+
+.kind, .finish { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 5px 5px 6px; border-radius: 12px; font: 500 13px/1.1 var(--font-body); color: var(--ink); white-space: nowrap; }
+.kind { min-width: 84px; touch-action: pan-x; cursor: grab; }
+.kind .piece-pic { width: 66px; filter: drop-shadow(0 2px 2px rgb(36 20 8 / 0.2)); transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.kind:hover, .finish:hover { background: rgb(42 35 32 / 0.06); }
+.kind:hover .piece-pic { transform: translateY(-3px); }
+.finish { width: 82px; }
+.finish i { width: 68px; height: 60px; border-radius: 9px; background-size: cover; background-blend-mode: multiply; box-shadow: inset 0 0 0 1px rgb(30 18 8 / 0.16), 0 1px 2px rgb(30 18 8 / 0.2); }
+.finish[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.made-paint { background-color: #d9d2c5; }
+.made-cloth { background-color: #a1a59d; }
+.made-wood { background-color: #a2815f; }
+
+/* something is held over it */
+.tray-box { display: none; position: absolute; inset: 0; margin: 0; align-items: center; justify-content: center; gap: 12px; border-radius: inherit; background: var(--surface); font: 550 18px/1 var(--font-body); pointer-events: none; }
+.tray[data-over] .tray-box { display: flex; animation: fade 0.12s; }
+
+/* ---------------------------------------------------------------- the piece in hand */
+.in-hand { position: fixed; inset: 0; pointer-events: none; z-index: 19; --k: 1; }
+.in-hand-frame { position: absolute; left: 0; top: 0; }
+.in-hand-frame::before { content: ""; position: absolute; inset: -7px; border: 2px solid #fff; border-radius: 9px; box-shadow: 0 0 0 1px rgb(30 18 8 / 0.5), inset 0 0 0 1px rgb(30 18 8 / 0.28); animation: fade 0.15s; }
+.in-hand-frame .handle { transform: none; }
+.in-hand-bar { position: absolute; left: 0; top: 0; padding: 4px; background: var(--surface); border-radius: 13px; box-shadow: 0 0 0 1px rgb(30 18 8 / 0.08), var(--near); pointer-events: auto; }
+.in-hand-do, .in-hand-colours { display: flex; align-items: center; justify-content: center; }
+.in-hand-do button { width: 40px; height: 38px; display: grid; place-items: center; color: var(--ink); }
+.in-hand-do button:hover { background: rgb(42 35 32 / 0.08); }
+.in-hand-do button[aria-pressed="true"] { background: var(--lit); }
+.in-hand-colours { gap: 9px; padding: 6px 8px 8px; }
+.beside .in-hand-colours { display: grid; grid-template-columns: repeat(5, auto); }
+.dot { display: block; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(30 18 8 / 0.22); }
+.dot.made { background: linear-gradient(135deg, #cfc8bf 50%, #8f867d 50%); }
+.dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+/* while it is carried there is nothing round it */
+.in-hand.moving .in-hand-bar, .in-hand.moving .in-hand-frame { visibility: hidden; }
+
+/* (the names without their "the", where the row is short) */
+@media (max-width: 960px) {
+  .tray-tabs span { display: none; }
+}
+@media (max-width: 460px) {
+  .in-hand-colours { display: grid; grid-template-columns: repeat(5, auto); gap: 11px 15px; padding: 9px 12px 11px; }
+}
+@media (max-width: 760px) {
+  .tray { grid-template: "head" auto "row" auto "ask" auto / minmax(0, 1fr); gap: 6px; padding: 9px 12px 11px; }
+  .tray-tabs button { padding: 0 8px; font-size: 14.5px; }
+  .tray-undo span { display: none; }
+  .tray-undo { padding: 0 12px; }
+  .kind { min-width: 74px; }
+  .kind .piece-pic { width: 56px; }
+  .finish { width: 70px; }
+  .finish i { width: 58px; height: 46px; }
+}
+/* (the narrowest phones: four tabs, undo and done, side by side) */
+@media (max-width: 380px) {
+  .tray { padding: 9px 9px 11px; }
+  .tray-head { gap: 3px; }
+  .tray-tabs { margin-left: 0; gap: 0; }
+  .tray-tabs button { padding: 0 6.5px; font-size: 14px; }
+  .tray-undo { padding: 0 9px; }
+  .tray .solid { padding: 0 13px; }
+}
+@media (pointer: coarse) {
+  .in-hand-do button { width: 46px; height: 44px; }
+  .dot { width: 30px; height: 30px; }
+}
+
+/* a finger is not as exact as a mouse */
+@media (pointer: coarse) {
+  /* (two fingers on it do what the handles do, and there is no room for both on something as small as a mug) */
+  .in-hand-frame .handle { display: none; }
+  .tray-tabs button, .tray-undo, .tray .solid { height: 43px; }
+}

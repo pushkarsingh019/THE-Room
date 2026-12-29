@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>com.pushkar.room-records</string>
+  <key>CFBundleName</key><string>Room Records</string>
+  <key>CFBundleDisplayName</key><string>Room Records</string>
+  <key>CFBundleExecutable</key><string>records</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSAppleEventsUsageDescription</key><string>So that the record player in your room can show what is in your library, and play the song that one of you puts on.</string>
+  <key>NSAudioCaptureUsageDescription</key><string>So that what Music plays can be heard in your room by the two of you. Only Music is listened to, and nothing is ever kept.</string>
+</dict></plist>

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chess</title>
+    <link rel="stylesheet" href="/kit/kit.css?v=__V__" />
+    <style>
+      /* The case, the pieces and the rest are photographs (art/chess.py). The case is 440 wide and 566 high, whatever size it
+         hangs at, and everything on it is measured in --u, a 440th of its width. */
+      @font-face {
+        font-family: Keys;
+        font-weight: 600;
+        src: url("keys.woff2") format("woff2");
+      }
+      body {
+        background: transparent;
+      }
+      #app {
+        --u: calc(100vw / 440);
+        position: relative;
+        height: 100%;
+        background: url(case.webp?v=__V__) 0 0 / 100% 100%;
+      }
+      #app > * {
+        position: absolute;
+      }
+      i {
+        display: block;
+      }
+
+      #board {
+        left: calc(22 * var(--u));
+        top: calc(62 * var(--u));
+        width: calc(396 * var(--u));
+        height: calc(324.38 * var(--u));
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+      }
+      .sq,
+      .sq:hover {
+        position: relative;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        min-width: 0;
+        min-height: 0;
+        background: none;
+        cursor: default;
+      }
+      #board.mine .sq {
+        cursor: pointer;
+      }
+      .sq:focus-visible {
+        outline: calc(2.4 * var(--u)) solid #ffdf9c;
+        outline-offset: calc(-3.4 * var(--u));
+        box-shadow: inset 0 0 0 calc(4.6 * var(--u)) rgb(28 12 4 / 0.8);
+      }
+
+      /* from the wood up: a marker lying on the square, the shadows of all the pieces, and then the pieces, near ones last */
+      .piece,
+      .taken {
+        position: absolute;
+        left: calc((2.75 + var(--x)) * var(--u));
+        bottom: calc((2.3 + var(--y)) * var(--u));
+        width: calc(44 * var(--u));
+        height: calc(58 * var(--u));
+        pointer-events: none;
+      }
+      .moving {
+        z-index: 5;
+      }
+      .body,
+      .shade {
+        position: absolute;
+        transition: transform 0.16s ease-out, opacity 0.16s;
+      }
+      .body {
+        z-index: 3;
+        inset: 0;
+        overflow: hidden;
+      }
+      /* (the whole sheet of pieces, with all but one of them cut away: a background that shows a part of a picture is made
+         smaller roughly, and the pieces would have jagged edges from across the room) */
+      .body::before,
+      #letters i::before {
+        content: "";
+        position: absolute;
+        left: calc(var(--at) * -100%);
+        top: 0;
+        width: 1200%;
+        height: 200%;
+        background: url(pieces.webp?v=__V__) 0 0 / 100% 100%;
+      }
+      .b > .body::before {
+        top: -100%;
+      }
+      .shade {
+        z-index: 2;
+        left: calc(-30 * var(--u));
+        bottom: calc(-35 * var(--u));
+        width: calc(104 * var(--u));
+        height: calc(84 * var(--u));
+        background: url(shades.webp?v=__V__) calc(var(--at) / 11 * 100%) 0 / 1200% 100% no-repeat;
+      }
+      #board .own:hover .body {
+        transform: translateY(-2%);
+      }
+      #board .picked .body {
+        transform: translateY(-9%);
+      }
+      #board .picked .shade {
+        transform: translate(3%, 7%);
+        opacity: 0.7;
+      }
+
+      /* the markers: a wire round the squares of the last move, a stud where a piece may go, a ring round one it may take,
+         and a red one round a king in check. What is in your hand has a light on it: it makes the wood under it brighter, as
+         light does, and hides nothing of it. */
+      .sq::before,
+      .sq::after {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: 0 0 / 100% 100% no-repeat;
+        pointer-events: none;
+      }
+      .last::before {
+        content: "";
+        width: calc(54 * var(--u));
+        height: calc(47 * var(--u));
+        background-image: url(square.webp?v=__V__);
+      }
+      .picked::before {
+        content: "";
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(closest-side, #3f4b5c, #303a48 60%, #1a1f28);
+        mix-blend-mode: color-dodge;
+      }
+      .dark.picked::before {
+        background-image: radial-gradient(closest-side, #6f7780, #5b626a 60%, #363b40);
+      }
+      .go::after {
+        content: "";
+        width: calc(20 * var(--u));
+        height: calc(18 * var(--u));
+        background-image: url(stud.webp?v=__V__);
+      }
+      .take::after,
+      .check::after {
+        content: "";
+        z-index: 2;
+        top: calc(50% + 3 * var(--u));
+        width: calc(50 * var(--u));
+        height: calc(44 * var(--u));
+        background-image: url(ring.webp?v=__V__);
+      }
+      .check::after {
+        background-image: url(ember.webp?v=__V__);
+      }
+
+      /* the letters and numbers in the frame: along the foot, and up the left side */
+      #letters {
+        inset: 0;
+        pointer-events: none;
+      }
+      #letters i {
+        position: absolute;
+        width: calc(16 * var(--u));
+        height: calc(16 * var(--u));
+        left: calc((38.75 + 49.5 * var(--n)) * var(--u));
+        top: calc(387.6 * var(--u));
+        overflow: hidden;
+      }
+      #letters i::before {
+        width: 1600%;
+        height: 100%;
+        background-image: url(letters.webp?v=__V__);
+      }
+      #letters i:nth-child(n + 9) {
+        left: calc(1 * var(--u));
+        top: calc((74.3 + 40.55 * var(--n)) * var(--u));
+      }
+
+      /* the slip of card in its holder, which throws a little shade on it */
+      #status {
+        left: calc(72.4 * var(--u));
+        top: calc(435.3 * var(--u));
+        width: calc(295.2 * var(--u));
+        height: calc(43.7 * var(--u));
+        padding: 0 calc(8 * var(--u));
+        box-shadow: inset 0 calc(2.5 * var(--u)) calc(3 * var(--u)) calc(-1 * var(--u)) rgb(70 42 12 / 0.45);
+        font: 600 max(calc(24 * var(--u)), 15px) / calc(42.4 * var(--u)) var(--font-hand);
+        color: #54402f;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #status.mine {
+        color: #2b1d13;
+        font-weight: 700;
+      }
+
+      /* two keys let into the drawer, with the words cut in them */
+      #new,
+      #back {
+        top: calc(485 * var(--u));
+        width: calc(128 * var(--u));
+        height: calc(50 * var(--u));
+        padding: 0 0 calc(3 * var(--u));
+        border: 0;
+        background: url(key.webp?v=__V__) 0 0 / 100% 100%;
+        color: #3b2110;
+        font: 600 max(calc(16 * var(--u)), 11px) / 1 Keys, serif;
+        text-shadow: 0 calc(0.8 * var(--u)) 0 rgb(255 240 210 / 0.55);
+        white-space: nowrap;
+      }
+      #back {
+        left: calc(20 * var(--u));
+      }
+      #new {
+        right: calc(20 * var(--u));
+      }
+      #new.solid {
+        background-image: url(key-brass.webp?v=__V__);
+        color: #2a1605;
+      }
+      #new:hover,
+      #back:hover {
+        filter: brightness(1.06);
+      }
+      #new:active,
+      #back:active {
+        transform: translateY(calc(1 * var(--u)));
+      }
+      #new:focus-visible,
+      #back:focus-visible {
+        outline: calc(2.4 * var(--u)) solid #ffdf9c;
+        outline-offset: calc(-4 * var(--u));
+      }
+      #count {
+        left: calc(150 * var(--u));
+        width: calc(140 * var(--u));
+        top: calc(485 * var(--u));
+        font: 600 max(calc(13.5 * var(--u)), 11px) / calc(47 * var(--u)) Keys, serif;
+        color: #fff3dc;
+        text-shadow: 0 0 calc(4 * var(--u)) rgb(20 8 2 / 0.85);
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      /* what a pawn may turn into waits in a tray lined with felt */
+      #promo {
+        left: 0;
+        top: calc(44 * var(--u));
+        width: 100%;
+        height: calc(362 * var(--u));
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: url(tray.webp?v=__V__) center / calc(272 * var(--u)) calc(108 * var(--u)) no-repeat, rgb(18 8 3 / 0.5);
+      }
+      #promo button {
+        position: relative;
+        width: calc(57 * var(--u));
+        height: calc(72 * var(--u));
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      #promo .piece {
+        left: calc(6.5 * var(--u));
+        bottom: calc(12 * var(--u));
+      }
+      #promo button:hover .body,
+      #promo button:focus-visible .body {
+        transform: translateY(-6%);
+      }
+      #promo button:focus-visible {
+        outline: calc(2 * var(--u)) solid #ffdf9c;
+        outline-offset: calc(-3 * var(--u));
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .body,
+        .shade {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="letters" aria-hidden="true"></div>
+      <div id="board"></div>
+      <div id="status" role="status"></div>
+      <button id="back" hidden>take back</button>
+      <span id="count"></span>
+      <button id="new" hidden>new game</button>
+      <div id="promo" hidden></div>
+    </div>
+    <script type="module" src="main.js?v=__V__"></script>
+  </body>
+</html>

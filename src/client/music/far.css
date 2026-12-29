@@ -1,0 +1,22 @@
+/* What comes from Apple Music, under what the crate has. */
+.far h3 {
+  margin: 20px 2px 0;
+  font: 550 15px/1.2 var(--font-body);
+  color: var(--inkSoft);
+}
+.far .hint.only:empty {
+  display: none;
+}
+.at-apple {
+  display: block;
+  width: fit-content;
+  margin: -6px 0 6px;
+  padding: 6px 4px;
+  font: 450 14px/1.35 var(--font-body);
+  color: var(--inkSoft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.at-apple:hover {
+  color: var(--ink);
+}

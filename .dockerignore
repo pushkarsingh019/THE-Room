@@ -1,0 +1,10 @@
+# Everything stays out, and only what the image is built from is let in (see Dockerfile): a checkout can hold its owner's
+# private things, and its .git folder what was private once.
+*
+!package.json
+!bun.lock
+!tsconfig.json
+!src
+!scripts/build.ts
+!scripts/licences.ts
+**/.DS_Store

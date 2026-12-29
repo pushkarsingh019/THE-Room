@@ -1,0 +1,394 @@
+/* What a film, a map, the drawing board, a page and whatever comes later hang in. The frames are photographs (art/boards.py)
+   that lie over the edges of what is set in them; their corners stay as they are, and the rails between them stretch.
+   Under each lies its plain colour: where a corner meets a rail, browsers let a hair of what is behind shine through. */
+
+.activity {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  /* how much of the box is frame: what is set in it gets the rest */
+  --side: 0px;
+  --head: 38px;
+  --foot: 0px;
+  padding: 0 var(--side) var(--foot);
+  background: var(--surface);
+  border-radius: 6px;
+  box-shadow: var(--cast);
+  transition: box-shadow 0.4s;
+}
+.activity-head {
+  flex: none;
+  height: var(--head);
+  margin: 0 calc(var(--side) * -1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  color: var(--ink);
+  font: 550 16px/1 var(--font-body);
+}
+.activity-title {
+  position: relative;
+  z-index: 2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.emoji-icon {
+  line-height: 1;
+}
+.activity iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  display: block;
+}
+.activity-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: 0 solid transparent;
+}
+
+/* a card in a brass holder, like those on the drawers of a library: what a map is called, or a board that came later */
+.activity-map .activity-head,
+.later .activity-head {
+  justify-content: center;
+}
+.activity-map .activity-title,
+.later .activity-title {
+  min-width: 104px;
+  max-width: 62%;
+  height: 27px;
+  text-align: center;
+  padding: 3px 8px 0;
+  border: solid transparent;
+  border-width: 4px 14px;
+  border-image: url(wall/boards/label.webp) 17 60 / 4.3px 15px stretch;
+  background: #f6f0e1 url(wall/boards/tooth.webp) 0 0 / 128px padding-box;
+  font-size: 15px;
+  color: #33291f;
+}
+
+/* ---------------------------------------------------------------- a film, and a window that one of you is showing */
+
+/* A screen: dark anodised metal round black glass, standing off the wall a little. The room's light is not laid over it,
+   because a picture has a light of its own; so its metal is dimmed here, by how bright the wall is. */
+.activity-video,
+.activity-window {
+  --side: 8px;
+  --foot: 9px;
+  background: #211f20;
+  border-radius: 7px;
+  /* lying close at the edges, and wide and soft below: it is as thick as a book and hangs from a bracket */
+  box-shadow:
+    0 1px 2px rgb(20 10 4 / 0.6),
+    calc(var(--sx, 0px) * (0.7 + 1.4 * var(--lift))) calc(9px + 22px * var(--lift)) calc(13px + 20px * var(--lift)) -1px rgb(20 10 4 / 0.42),
+    calc(var(--sx, 0px) * 1.9) calc(24px + 24px * var(--lift)) calc(44px + 24px * var(--lift)) rgb(20 10 4 / 0.34);
+}
+.activity-video .activity-frame,
+.activity-window .activity-frame {
+  border-image: url(wall/boards/screen.webp) 192 80 64 80 / 48px 20px 16px stretch;
+  opacity: calc(0.1 + 0.9 * var(--wall-light, 1));
+}
+/* the metal stands a hair in front of the glass */
+.activity-video .activity-frame::before,
+.activity-window .activity-frame::before {
+  content: "";
+  position: absolute;
+  inset: 38px 8px 9px;
+  box-shadow: inset 0 2px 3px -1px rgb(0 0 0 / 0.8), inset 0 0 1.5px rgb(0 0 0 / 0.6);
+}
+/* cut into the metal by a laser, which leaves it pale */
+.activity-video .activity-head,
+.activity-window .activity-head {
+  padding: 2px 16px 0;
+  color: rgb(226 220 210 / calc(0.46 + 0.36 * var(--wall-light, 1)));
+}
+.room.cinema .activity-video,
+.room.cinema .activity-window {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 110px 12px rgb(150 180 255 / 0.12);
+}
+
+/* the strip along the top of a shared window, and its keys: let into the metal, and lit from behind when one is on */
+.activity-window .activity-head {
+  padding-right: 9px;
+  gap: 6px;
+}
+.window-gap {
+  flex: 1;
+}
+.activity-window .activity-head button {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 26px;
+  padding: 0 11px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.22));
+  box-shadow: inset 0 1.5px 2px rgb(0 0 0 / 0.75), 0 0.8px 0 rgb(255 255 255 / calc(0.05 + 0.17 * var(--wall-light, 1)));
+  color: inherit;
+  font: 500 15px/1 var(--font-body);
+  white-space: nowrap;
+}
+.activity-window .activity-head button:hover {
+  color: #fff;
+}
+.activity-window .activity-head button:active {
+  box-shadow: inset 0 2.5px 4px rgb(0 0 0 / 0.9), 0 0.8px 0 rgb(255 255 255 / 0.1);
+}
+.activity-window .activity-head button.on {
+  color: var(--lit);
+  text-shadow: 0 0 9px rgb(255 184 77 / 0.55);
+}
+.window-glass {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+}
+.window-glass video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.5s ease;
+}
+.window-glass p {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: rgb(255 255 255 / 0.62);
+  font: 450 20px/1.4 var(--font-body);
+}
+/* filling the screen: only here, only on this device, there is a way back */
+.window-back {
+  display: none;
+}
+.window-glass:fullscreen .window-back {
+  display: block;
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  height: 42px;
+  padding: 0 17px;
+  border-radius: 21px;
+  background: rgb(24 19 16 / 0.7);
+  color: #fff;
+  font: 500 15px/1 var(--font-body);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.window-glass:fullscreen:hover .window-back,
+.window-glass:fullscreen .window-back:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .window-glass:fullscreen .window-back {
+    opacity: 0.75;
+  }
+}
+
+/* ---------------------------------------------------------------- the map */
+
+/* Heavy paper between two oak battens, the way maps hang in a school. The paper is a little narrower than the wood. */
+.activity-map {
+  --side: 13px;
+  --foot: 16px;
+  background: none;
+  box-shadow: none;
+}
+.activity-map .activity-head {
+  height: 31px;
+  margin-bottom: 7px;
+  background: linear-gradient(#b98a50, #a47338 20%, #96652c 75%, #5d3a14);
+  box-shadow: 0 1px 1.5px rgb(36 20 8 / 0.5), calc(var(--sx, 0px) * (0.8 + 1.6 * var(--lift))) calc(7px + 20px * var(--lift)) calc(10px + 20px * var(--lift)) rgb(36 20 8 / 0.4);
+}
+.activity-map::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 13px;
+  z-index: -1;
+  background: linear-gradient(#b98a50, #96652c 40%, #5d3a14);
+  box-shadow: 0 1px 1.5px rgb(36 20 8 / 0.5), calc(var(--sx, 0px) * (0.8 + 1.6 * var(--lift))) calc(8px + 24px * var(--lift)) calc(11px + 24px * var(--lift)) rgb(36 20 8 / 0.42);
+}
+.activity-map::before {
+  content: "";
+  position: absolute;
+  inset: 14px 5px 6px;
+  z-index: -1;
+  background: #f4eee0;
+  box-shadow: calc(var(--sx, 0px) * 0.7) 3px 7px rgb(36 20 8 / 0.34), calc(var(--sx, 0px) * 1.7) 9px 22px rgb(36 20 8 / 0.2);
+}
+.activity-map .activity-frame {
+  border-image: url(wall/boards/batten.webp) 200 120 80 120 / 50px 30px 20px stretch;
+}
+/* the shade under the upper batten, how the sheet hangs, its tooth, and the line that is printed round the map */
+.activity-map .activity-frame::before {
+  content: "";
+  position: absolute;
+  inset: 31px 5px 13px;
+  background:
+    linear-gradient(rgb(36 22 10 / 0.66), rgb(36 22 10 / 0.34) 2.5px, rgb(36 22 10 / 0.12) 8px, rgb(36 22 10 / 0) 17px),
+    url(wall/boards/hang.webp) 0 0 / 100% 100%,
+    url(wall/boards/tooth.webp) 0 0 / 128px;
+}
+.activity-map .activity-frame::after {
+  content: "";
+  position: absolute;
+  inset: 37px 12px 15px;
+  border: 1px solid rgb(66 54 42 / 0.7);
+  outline: 0.6px solid rgb(66 54 42 / 0.55);
+  outline-offset: 1.4px;
+}
+
+/* ---------------------------------------------------------------- the drawing board */
+
+/* White enamel in pale oak, with a ledge at its foot. What it is called is cut into the oak, as your names are into the table. */
+.activity-draw {
+  --side: 10px;
+  --head: 34px;
+  --foot: 11px;
+  border-radius: 1px;
+  background: #bf9a74;
+  box-shadow: var(--cast), 0 1px 2px rgb(36 20 8 / 0.5), calc(var(--sx, 0px) * (0.8 + 1.4 * var(--lift))) calc(8px + 20px * var(--lift)) calc(12px + 20px * var(--lift)) rgb(36 20 8 / 0.34);
+}
+.activity-draw::after {
+  /* the ledge comes further out than the frame, so its shadow falls further */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 11px;
+  z-index: -1;
+  box-shadow: calc(var(--sx, 0px) * 1.7) calc(19px + 20px * var(--lift)) calc(20px + 20px * var(--lift)) rgb(36 20 8 / 0.36);
+}
+.activity-draw .activity-frame {
+  border-image: url(wall/boards/board.webp) 240 400 80 400 / 60px 100px 20px stretch;
+}
+/* the enamel lies a little behind the oak, and gives back a little of the room */
+.activity-draw .activity-frame::before {
+  content: "";
+  position: absolute;
+  inset: 34px 10px 11px;
+  box-shadow: inset 1px 0 2px rgb(30 22 14 / 0.3), inset -0.5px 0 1.5px rgb(30 22 14 / 0.2);
+  background:
+    linear-gradient(rgb(30 22 14 / 0.62), rgb(30 22 14 / 0.3) 2.5px, rgb(30 22 14 / 0.1) 8px, rgb(30 22 14 / 0) 16px),
+    linear-gradient(103deg, rgb(62 60 56 / 0.06), rgb(62 60 56 / 0.012) 24%, rgb(62 60 56 / 0) 40%, rgb(62 60 56 / 0.03) 78%, rgb(62 60 56 / 0.055));
+}
+.activity-draw .activity-head {
+  justify-content: center;
+}
+.activity-draw .activity-title {
+  padding: 0 10px 2px;
+  font: 700 27px/34px var(--font-hand);
+  color: rgb(72 42 18 / 0.86);
+  text-shadow: 0 1px 0.5px rgb(255 244 222 / 0.75), 0 -0.6px 0.6px rgb(38 18 4 / 0.55);
+}
+
+/* ---------------------------------------------------------------- the page */
+
+/* A few sheets on a walnut board, held by a brass clip that says which page it is. */
+.activity-page {
+  --side: 13px;
+  --head: 40px;
+  --foot: 15px;
+  border-radius: 9px;
+  background: #40281a;
+  box-shadow: var(--cast), 0 1px 2px rgb(36 20 8 / 0.5);
+}
+.activity-page::before {
+  content: "";
+  position: absolute;
+  inset: 14px 8px 10px;
+  z-index: -1;
+  background: #fbf9f6 url(wall/boards/tooth.webp) 0 0 / 128px;
+}
+.activity-page .activity-frame {
+  border-image: url(wall/boards/clipboard.webp) 200 120 120 120 / 50px 30px 30px stretch;
+}
+.activity-page .activity-head {
+  position: relative;
+  z-index: 2;
+  justify-content: center;
+}
+.activity-page .activity-head::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 214px;
+  height: 46px;
+  margin-left: -107px;
+  background: url(wall/boards/clip.webp) 0 0 / 100% 100%;
+  filter: brightness(1.06);
+}
+.activity-page .activity-title {
+  max-width: 146px;
+  margin-top: 0;
+  padding: 2px 0;
+  font-size: 15px;
+  color: #120a02;
+  text-shadow: 0 0.5px 0.3px rgb(255 226 160 / 0.6);
+}
+
+/* ---------------------------------------------------------------- whatever comes later, and what is not known here */
+
+/* a board covered in book cloth, with a card or a frame set into it */
+.later,
+.unknown {
+  --side: 12px;
+  --foot: 14px;
+  border-radius: 3px;
+  background: #8b8a78 url(wall/boards/linen.webp) 0 0 / 151px;
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 252 236 / 0.34),
+    inset 0 -2px 2px rgb(30 24 12 / 0.34),
+    inset 1.5px 0 1.5px rgb(255 252 236 / 0.12),
+    inset -1.5px 0 1.5px rgb(30 24 12 / 0.16),
+    var(--cast);
+}
+.later iframe {
+  background: var(--surface);
+}
+.later .activity-frame {
+  inset: var(--head) var(--side) var(--foot);
+  box-shadow: 0 0 0 0.8px rgb(30 24 12 / 0.4), 0 1.4px 0 0.6px rgb(255 252 236 / 0.26), inset 0 3px 4px -1px rgb(30 20 8 / 0.42), inset 1px 0 2px rgb(30 20 8 / 0.2);
+}
+.activity-missing,
+.unknown span {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #3a3028;
+  background: #f6f1e5 url(wall/boards/tooth.webp) 0 0 / 128px;
+  font: 600 22px/1.15 var(--font-hand);
+}
+.activity-missing {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 14px;
+}
+.unknown {
+  position: absolute;
+  inset: 0;
+  padding: 12px;
+}
+.unknown span {
+  height: 100%;
+  padding: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.8px rgb(30 24 12 / 0.4), inset 0 3px 4px -1px rgb(30 20 8 / 0.42);
+}

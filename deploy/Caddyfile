@@ -1,0 +1,23 @@
+# HTTPS for the room, with a certificate that Caddy gets and renews by itself. No log of who asks for what is kept: the
+# private links would be in it.
+{
+	servers {
+		protocols h1 h2 # (h3 would need more ports open, and brings nothing here)
+	}
+}
+
+(room) {
+	header Strict-Transport-Security max-age=31536000 # a browser that was here once never comes without HTTPS again
+	{$ROOM_CERTIFICATE} # (empty, but for a try without a real name: docs/developing.md)
+}
+
+{$ROOM_ADDRESS} {
+	import room
+	reverse_proxy room:4477
+}
+
+# the frame that chess, films and the drawing board run in: another address to a browser, so that they cannot reach the room
+{$ROOM_ADDRESS}:8443 {
+	import room
+	reverse_proxy room:4478
+}

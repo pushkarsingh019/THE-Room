@@ -1,0 +1,312 @@
+/* Asking for something while decorating: the field in the tray, and the slips of paper stuck to the room. */
+
+/* ---------------------------------------------------------------- the field */
+
+.ask-bar,
+.ask-key {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.ask-field {
+  display: flex;
+  align-items: stretch;
+  height: 46px;
+  padding: 0 4px 0 15px;
+  background: #fff;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px rgb(42 35 32 / 0.24);
+}
+/* somewhere was pressed: it is waiting for your words */
+.ask-bar.at .ask-field {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.ask-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2.5px var(--lit);
+}
+.ask-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  text-overflow: ellipsis;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ask-field input::placeholder {
+  color: var(--inkSoft);
+  opacity: 1;
+}
+.ask-goes,
+.ask-by-hand,
+.ask-what {
+  margin: 0;
+  padding: 0 3px;
+  color: var(--inkSoft);
+  font: 450 13px/1.4 var(--font-body);
+  text-align: left;
+  text-wrap: pretty;
+  overflow-wrap: anywhere; /* (a name can be one very long word) */
+}
+.ask-by-hand {
+  font-size: 15px;
+}
+.ask-goes.wrong {
+  color: #a8321a;
+  font-weight: 550;
+}
+/* the small print's own buttons, side by side */
+.ask-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 15px;
+}
+/* (when "take it out" becomes a longer question, that stays under the pointer, and what stood beside it moves up) */
+.ask-bar .ask-more {
+  flex-wrap: wrap-reverse;
+}
+.ask-put {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border-radius: 11px;
+  background: rgb(42 35 32 / 0.08);
+  color: var(--ink);
+  font: 550 15px/1 var(--font-body);
+}
+.ask-put:hover {
+  background: rgb(42 35 32 / 0.13);
+}
+.ask-more .danger {
+  height: 38px;
+}
+.ask-more .wrong {
+  flex-basis: 100%;
+}
+.ask-what {
+  position: relative;
+}
+.ask-goes a {
+  color: inherit;
+}
+.ask-what,
+.ask-goes a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(42 35 32 / 0.3);
+}
+.ask-what:not(:disabled):hover,
+.ask-goes a:hover {
+  color: var(--ink);
+}
+.ask-what:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .ask-more {
+    row-gap: 10px;
+  }
+  .ask-put,
+  .ask-more .danger {
+    height: 43px;
+  }
+  /* (as small as it looks, but not as small to hit) */
+  .ask-what::after {
+    content: "";
+    position: absolute;
+    inset: -9px -7px;
+  }
+}
+
+/* ---------------------------------------------------------------- the slips */
+
+.asks {
+  position: absolute;
+  inset: 0;
+  z-index: 2147482900;
+  pointer-events: none;
+}
+/* a slip is as large on the screen from near as from afar */
+.ask {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform: scale(var(--k));
+  animation: fade 0.25s;
+}
+.ask:hover,
+.ask:focus-within {
+  z-index: 1000 !important;
+}
+/* the pin, in the colour of whoever asked, exactly on the spot */
+.ask-pin {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.75), transparent 45%), var(--who, var(--ink));
+  box-shadow: 0 0 0 1.5px var(--slip), 0 2px 4px 1px rgb(30 18 8 / 0.45);
+  z-index: 1;
+}
+/* while words are being written, the buttons and the outline of what they are about get out of their way */
+body:has(.ask.begun) :is(.in-hand-bar, .in-hand-frame, .in-hand .handle, .selection-edge, .selection .toolbar, .selection .handle) {
+  visibility: hidden;
+}
+/* moved away for something else, it hangs from its pin on a thread */
+.ask::before {
+  content: "";
+  position: absolute;
+  left: -0.75px;
+  top: 0;
+  width: 1.5px;
+  height: var(--thread, 0px);
+  transform: rotate(var(--turn, 0rad));
+  transform-origin: 50% 0;
+  background: var(--slip);
+  box-shadow: 0 0 1.5px rgb(30 18 8 / 0.8);
+  transition: height 0.25s;
+}
+.ask-paper {
+  position: absolute;
+  left: var(--aside, 0px);
+  top: calc(3px + var(--step, 0px));
+  transition: left 0.25s, top 0.25s, bottom 0.25s, transform 0.25s, background-color 1.2s;
+  transform: translateX(var(--over)) rotate(var(--tilt));
+  transform-origin: var(--pin) 0;
+  width: max-content;
+  max-width: 226px;
+  padding: 7px 11px 7px;
+  /* (in the light the room is in: see paper.ts) */
+  background: var(--slip);
+  color: var(--slip-ink);
+  border-radius: 3px;
+  box-shadow: 0 1px 1px rgb(36 20 8 / 0.3), 0 5px 14px rgb(36 20 8 / 0.28);
+}
+.ask[data-up] .ask-paper {
+  top: auto;
+  bottom: calc(3px + var(--step, 0px));
+  transform-origin: var(--pin) 100%;
+}
+.ask-words {
+  display: block;
+  width: 100%;
+  color: var(--words);
+  font: 600 21px/1.12 var(--font-hand);
+  text-align: start;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* a lot of words go on a wider slip, a little smaller, so that it does not get as high as the room */
+.ask.long:not(.small) .ask-paper {
+  max-width: min(310px, 78vw);
+}
+.ask.long:not(.small) .ask-words {
+  font-size: 18px;
+}
+/* What is under a slip is never pressed through it. (Only through the one you are writing: that hangs right over the thing
+   you pressed, which you may want to move. It keeps clear of your camera and microphone, like all of them: see apart.ts.) */
+.ask:not(.draft) .ask-paper {
+  pointer-events: auto;
+}
+.ask-short {
+  display: block;
+  color: var(--slip-soft);
+  font: 550 12px/1.3 var(--font-body);
+}
+/* what became of it, and under that a line with the buttons at its end */
+.ask-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin: 5px -6px -2px 0;
+  font: 450 13px/1.35 var(--font-body);
+  color: var(--slip-soft);
+}
+.ask-foot p {
+  display: contents;
+}
+.ask-foot p span {
+  flex: 1 0 100%;
+  padding-right: 6px;
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.ask-foot b {
+  flex: 1;
+  padding-right: 8px;
+  font-weight: 650;
+  color: var(--slip-ink);
+}
+.ask-foot button {
+  position: relative;
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgb(42 35 32 / 0.09);
+  color: var(--slip-ink);
+  font: 600 13px/1 var(--font-body);
+}
+.ask-foot .ask-down {
+  padding: 0 6px;
+  background: none;
+  color: var(--slip-soft);
+}
+.ask-foot button:hover {
+  background: rgb(42 35 32 / 0.16);
+  color: var(--slip-ink);
+}
+/* read and done with: only the first words stay out */
+.ask.small .ask-paper {
+  padding: 3px 9px 4px;
+  max-width: 132px;
+  box-shadow: 0 1px 1px rgb(36 20 8 / 0.3), 0 2px 6px rgb(36 20 8 / 0.22);
+}
+.ask.small .ask-words {
+  font-size: 18px;
+  padding-right: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ask-undone .ask-words {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+/* a fingertip needs more to hit than a pointer: the buttons grow, the paper hardly does */
+@media (pointer: coarse) {
+  .ask-paper {
+    max-width: 210px;
+  }
+  .ask-foot button {
+    min-width: 36px;
+    height: 36px;
+  }
+  .ask-foot button::after,
+  .ask.small .ask-words::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+}
+/* while decorating, a game or a film is a thing like any other: it can be pressed, and does not take the press for itself */
+.stage.decorating iframe {
+  pointer-events: none;
+}

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- OpenStreetMap asks to be told which site its pictures are shown on: this sends the room's address, and nothing more -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Map</title>
+    <link rel="stylesheet" href="/kit/kit.css?v=__V__" />
+    <link rel="stylesheet" href="main.css?v=__V__" />
+    <style>
+      #app {
+        height: 100%;
+        position: relative;
+        background: var(--surface);
+        /* everything on the map is measured by this: larger where fingers have to find it, and smaller on a small map */
+        font-size: clamp(9.5px, 2.6vw, 16px);
+        --hair: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+        /* whatever lies on the map is a slip of card, and its shadow is as short as a slip is thin */
+        --card: #fbf5e8;
+        --shade: 0 0.5px 1px rgb(42 30 18 / 0.4), 0 2px 5px rgb(42 30 18 / 0.22);
+      }
+      @media (pointer: coarse) {
+        #app {
+          font-size: clamp(13px, 3.58vw, 22px);
+        }
+      }
+      /* the map fills the whole frame and the rest lies on top of it, so that it is the same map on a phone and a laptop */
+      #map {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        font: inherit;
+        /* behind the strip along the bottom, or a line of map shows below it when the wall is not at its full size */
+        clip-path: inset(0 0 6px);
+        /* the sea, for where there is no picture yet */
+        background: #bcd3d6;
+        outline: none;
+      }
+      #map:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--accent);
+      }
+      /* the pictures overlap by a hair, or the seams between them show when the wall is not at its full size */
+      #map .leaflet-tile {
+        width: 256.6px !important;
+        height: 256.6px !important;
+        mix-blend-mode: normal;
+        /* a printed map on a wall, not a lit screen (on each picture by itself: on all of them at once, they are painted
+           again at every step while the map moves) */
+        filter: saturate(0.72) sepia(0.14);
+      }
+
+      #find {
+        position: absolute;
+        z-index: 2;
+        top: 0.7em;
+        left: 0.7em;
+        width: min(15em, calc(100% - 1.4em));
+        border-radius: 2px;
+        background: var(--card);
+        box-shadow: var(--shade);
+      }
+      #find.away {
+        visibility: hidden;
+      }
+      #find input {
+        display: block;
+        width: 100%;
+        height: 2.4em;
+        padding: 0 0.8em;
+        border: 0;
+        background: none;
+        font: 550 1em/1 var(--font-body);
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #find input::placeholder {
+        color: var(--inkSoft);
+        opacity: 1;
+      }
+      #find input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      #said {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.1em 0.8em;
+        padding: 0.5em 0.8em 0.6em;
+        border-top: var(--hair);
+        font-size: 0.86em;
+        line-height: 1.35;
+        color: var(--inkSoft);
+      }
+      .plain {
+        padding: 0;
+        border: 0;
+        background: none;
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+        text-underline-offset: 0.2em;
+        white-space: nowrap;
+      }
+      .plain:hover {
+        background: none;
+        text-decoration-color: var(--ink);
+      }
+
+      /* along the bottom: notes on the left, the buttons on the right, and under them whose map it is */
+      #foot {
+        position: absolute;
+        z-index: 2;
+        inset: auto 0 0;
+        pointer-events: none;
+      }
+      #foot > div {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.8em;
+        padding: 0 0.7em 0.7em;
+      }
+      #steps,
+      #from {
+        pointer-events: auto;
+      }
+      #steps {
+        margin-left: auto;
+        display: flex;
+        flex-direction: column;
+        border-radius: 2px;
+        background: var(--card);
+        box-shadow: var(--shade);
+        overflow: hidden;
+      }
+      #steps button {
+        width: 2.3em;
+        height: 2.3em;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font-size: 1em;
+        color: var(--ink);
+      }
+      #steps button + button {
+        border-top: var(--hair);
+      }
+      #steps button:hover {
+        background: color-mix(in srgb, var(--ink) 6%, transparent);
+      }
+      #steps button:focus-visible,
+      .card button:focus-visible,
+      #said button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      #steps svg {
+        width: 1.15em;
+        height: 1.15em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* the one thing nobody could guess, on a paper label like the ones it is about; gone with the first pin */
+      #how {
+        transform: rotate(-1.2deg);
+      }
+      #missing {
+        padding: 0.4em 0.8em;
+        border-radius: 2px;
+        background: var(--card);
+        box-shadow: var(--shade);
+        font-size: 0.86em;
+        color: var(--inkSoft);
+      }
+
+      /* printed in the margin of the sheet, below the line that closes the map */
+      #from {
+        margin: 0;
+        padding: 0.45em 1em 0.5em;
+        border-top: 1px solid rgb(66 54 42 / 0.7);
+        background: #f4eee0;
+        font-size: 0.72em;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--inkSoft);
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      /* a pin: its point is exactly on the place, and its paper label hangs beside the head */
+      .pin {
+        --tilt: -1.2deg;
+        width: 0;
+        height: 0;
+        font-size: 1rem;
+        outline: none;
+      }
+      #app .pin {
+        font-size: inherit;
+      }
+      .pin svg {
+        position: absolute;
+        left: -0.75em;
+        top: -2.1em;
+        width: 1.5em;
+        height: 2.15em;
+        overflow: visible;
+        filter: drop-shadow(1px 2px 1.5px rgb(42 35 32 / 0.35));
+        cursor: grab;
+      }
+      .pin.held svg {
+        cursor: grabbing;
+      }
+      .pin .needle {
+        stroke: #6f6a64;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+      }
+      .pin .glint {
+        stroke: #e9e6e0;
+        stroke-width: 0.6;
+      }
+      .pin .head {
+        fill: var(--whose);
+      }
+      /* the head is a glass bead: the window in it above, and the light that has come through it below */
+      .pin::after {
+        content: "";
+        position: absolute;
+        z-index: 201; /* (the map puts every drawing at 200) */
+        left: -0.47em;
+        top: -2em;
+        width: 0.94em;
+        height: 0.94em;
+        border-radius: 50%;
+        background:
+          radial-gradient(ellipse 24% 17% at 35% 24%, rgb(255 255 255 / 0.95) 30%, rgb(255 255 255 / 0)),
+          radial-gradient(ellipse 52% 34% at 60% 84%, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0)),
+          radial-gradient(circle at 42% 36%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 42%, rgb(24 10 4 / 0.2) 72%, rgb(24 10 4 / 0.42));
+        pointer-events: none;
+      }
+      .pin:focus-visible .head {
+        stroke: var(--ink);
+        stroke-width: 3;
+      }
+      .pin.new svg,
+      .pin.new::after {
+        animation: land 0.22s ease-out;
+      }
+      @keyframes land {
+        from {
+          transform: translateY(-0.9em);
+          opacity: 0;
+        }
+      }
+      .label,
+      .card,
+      #how {
+        width: max-content;
+        border-radius: 1.5px;
+        background: var(--card);
+        box-shadow: var(--shade);
+        color: var(--ink);
+      }
+      .label,
+      .card {
+        position: absolute;
+      }
+      .label,
+      #how {
+        padding: 0.06em 0.45em 0.12em;
+        font: 600 1.28em/1.05 var(--font-hand);
+      }
+      .label {
+        max-width: 11em;
+        text-wrap: balance;
+        left: 0.68em;
+        top: -1.72em;
+        overflow-wrap: anywhere;
+        transform: rotate(var(--tilt));
+        cursor: grab;
+      }
+      .pin.left .label {
+        left: auto;
+        right: 0.68em;
+      }
+      .card {
+        padding: 0.3em 0.5em 0.45em;
+        cursor: default;
+      }
+      .card input {
+        display: block;
+        width: 9.6em;
+        height: 1.5em;
+        padding: 0 0.1em;
+        border: 0;
+        border-bottom: var(--hair);
+        border-radius: 0;
+        outline: none;
+        background: none;
+        font: 600 1.4em/1.1 var(--font-hand);
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      .card input::placeholder {
+        color: var(--inkSoft);
+        opacity: 0.75;
+      }
+      .card p {
+        display: flex;
+        justify-content: space-between;
+        gap: 1em;
+        margin: 0.5em 0.1em 0;
+        font-size: 0.8em;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--inkSoft);
+      }
+      .card .plain {
+        font-size: 1em;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pin.new svg,
+        .pin.new::after {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="map" aria-label="the map"></div>
+      <div id="find">
+        <input id="where" type="text" placeholder="go to a place" aria-label="go to a place" title="write a name and press return" enterkeyhint="go" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="200" />
+        <div id="said" role="status" hidden></div>
+      </div>
+      <div id="foot">
+        <div>
+          <div id="how" hidden>tap the map to put a pin there</div>
+          <div id="missing" role="status" hidden>Some of the map can't be fetched just now.</div>
+          <div id="steps">
+            <button id="closer" aria-label="closer" title="closer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+            <button id="further" aria-label="further away" title="further away">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+            </button>
+            <button id="pins" aria-label="all the pins" title="all the pins" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.5" /><path d="M8 10.5V18" /><circle cx="17" cy="11.5" r="3" /><path d="M17 14.5V21" /></svg>
+            </button>
+            <button id="world" aria-label="the whole world" title="the whole world">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" /></svg>
+            </button>
+          </div>
+        </div>
+        <p id="from">The map pictures come from © OpenStreetMap contributors, openstreetmap.org/copyright</p>
+      </div>
+    </div>
+    <script type="module" src="main.js?v=__V__"></script>
+  </body>
+</html>

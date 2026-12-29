@@ -1,0 +1,34 @@
+/* The chess board is a walnut case that hangs on the wall. The case, the board and the pieces are drawn by the activity
+   itself, from edge to edge (src/activities/chess); here is only how it hangs, and the strip along its top to take it by. */
+
+.activity-chess {
+  padding: 0;
+  background: #3a2213;
+  border-radius: 5px;
+  /* as thick as two fingers: dark right under it, and a wider shade further down the wall */
+  box-shadow: 0 1px 2px rgb(30 14 4 / 0.55), calc(var(--sx, 0px) * (0.8 + 1.4 * var(--lift, 0))) calc(8px + 20px * var(--lift, 0)) calc(11px + 22px * var(--lift, 0)) rgb(36 20 8 / 0.36),
+    calc(var(--sx, 0px) * (1.8 + var(--lift, 0))) calc(20px + 26px * var(--lift, 0)) calc(38px + 26px * var(--lift, 0)) rgb(36 20 8 / 0.22);
+}
+.activity-chess iframe {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: none;
+}
+/* The name is on the brass plate already, so the strip itself is not seen. It grows with the case, and stays off the board. */
+.activity-chess .activity-head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 9.5%;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.activity-chess .activity-head > * {
+  opacity: 0;
+}
+.activity-chess .activity-frame {
+  display: none;
+}

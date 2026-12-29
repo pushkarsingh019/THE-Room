@@ -1,0 +1,242 @@
+/* Notes and photos, and what holds them to the wall. What light does to them is photographed (art/paper.py) on white
+   paper, once for every way a sheet can hang; here that is laid over the paper's own colour. The pictures are cut in nine,
+   so that a sheet of any size keeps its corners as they are. How each one hangs is worked out in sheet.ts. */
+
+.sheet {
+  position: absolute;
+  inset: 0;
+}
+/* The shadow on the wall: tight along the top, where the sheet is held, and wide and soft under a corner that has come
+   away. It leans from the brighter window, more so the further the paper is from the wall: so its head stays put.
+   (The sheet in the picture is 260 wide with 90 left round it. It is drawn out with the paper: a larger sheet also hangs
+   further off the wall.) */
+.sheet::before,
+.lifted .sheet::after {
+  content: "";
+  position: absolute;
+  inset: calc(-100% * 90 / 260);
+  background: 0 0 / 100% 100%;
+  pointer-events: none;
+}
+.sheet::before {
+  transform-origin: 50% 20.45%;
+  transform: skewX(atan2(calc(var(--sx, 0px) * 1.7), var(--h))) scaleX(var(--flip));
+  opacity: calc(1 - 0.85 * var(--lift, 0));
+  transition: opacity 0.25s;
+}
+.cast-one::before {
+  background-image: url(wall/paper/cast-one.webp);
+}
+.cast-both::before {
+  background-image: url(wall/paper/cast-both.webp);
+}
+.cast-foot::before {
+  background-image: url(wall/paper/cast-foot.webp);
+}
+.cast-print::before {
+  background-image: url(wall/paper/cast-print.webp);
+}
+/* in the hand it is far from the wall */
+.lifted .sheet::after {
+  z-index: -1;
+  inset: -60px;
+  background: none;
+  border: 0 solid transparent;
+  border-image: url(wall/paper/cast-held.webp) 30 fill / 120px;
+  transform: translate(calc(var(--sx, 0px) * 1.7), 26px);
+  animation: picked-up 0.25s backwards;
+}
+@keyframes picked-up {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* ---- notes ---- */
+
+.note {
+  position: absolute;
+  inset: 0;
+  padding: 26px 18px 14px;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  line-height: 1.12;
+  color: #2b2432;
+  background-image: url(wall/paper/grain.webp);
+  background-size: 192px;
+  background-blend-mode: multiply;
+  /* a sheet has a thickness: its upper edge catches the light, its lower edge does not */
+  box-shadow: inset 0 1.1px 0.5px rgb(255 255 255 / 0.32), inset 0 -1px 0.5px rgb(50 28 8 / 0.13);
+}
+.note::before,
+.photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 0 solid transparent;
+  border-image-slice: 40 110 110 fill;
+  border-image-width: calc(40px * var(--f)) calc(110px * var(--f)) calc(110px * var(--f));
+  transform: scaleX(var(--flip));
+  pointer-events: none;
+}
+.bend-one::before {
+  border-image-source: url(wall/paper/bend-one.webp);
+}
+.bend-both::before {
+  border-image-source: url(wall/paper/bend-both.webp);
+}
+.bend-foot::before {
+  border-image-source: url(wall/paper/bend-foot.webp);
+}
+.bend-print::before {
+  border-image-source: url(wall/paper/bend-print.webp);
+}
+/* the ink does not reach the bottom of every hollow in the paper, and a pen gives now more, now less */
+.note::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(wall/paper/tooth.webp) 0 0 / 192px;
+  pointer-events: none;
+}
+.paper1 {
+  background-color: var(--paper1);
+}
+.paper2 {
+  background-color: var(--paper2);
+}
+.paper3 {
+  background-color: var(--paper3);
+}
+.paper4 {
+  background-color: var(--paper4);
+}
+/* it was folded once, and carried in a pocket */
+.crease {
+  position: absolute;
+  left: 0;
+  top: 51%;
+  width: 100%;
+  height: 44px;
+  margin-top: -22px;
+  background: url(wall/paper/crease.webp) 0 0 / 256px 44px repeat-x;
+  pointer-events: none;
+}
+.crease.down {
+  left: 50%;
+  top: 0;
+  width: var(--h);
+  margin: 0;
+  transform-origin: 0 0;
+  transform: rotate(90deg) translateY(-22px);
+}
+.note-text,
+.note textarea {
+  position: relative;
+  display: block;
+  /* (a little wider than the words, or the tail of a letter at the end of a line would be cut off) */
+  width: calc(100% + 16px);
+  height: 100%;
+  margin: 0 -8px;
+  padding: 0 8px;
+  transform-origin: 0 0;
+}
+.note-text {
+  /* only whole lines: what does not fit any more is not cut through the middle */
+  height: auto;
+  max-height: 100%;
+  max-height: round(down, 100%, 1lh);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.note textarea {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  resize: none;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.note textarea::placeholder {
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+
+/* ---- photos: a print with a white border ---- */
+
+.photo {
+  position: absolute;
+  inset: 0;
+  background: #fbf9f4;
+  padding: 11px;
+  box-shadow: inset 0 0.8px 0.3px #fff, inset 0 -0.8px 0.4px rgb(60 40 20 / 0.22);
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+/* The satin of the print gives back a little of both windows, more of the brighter one: on the left when the shadows
+   lean right. It slides as you move, and there is hardly any at night. (It goes two units at a time, which nobody sees in
+   anything so soft: or every photo, and all that lies near it, would be painted again at each frame.) */
+.photo::after,
+.sheen {
+  content: "";
+  position: absolute;
+  inset: -4% 30% -4% -10%;
+  background: url(wall/paper/sheen.webp) 0 0 / 100% 100%;
+  opacity: calc((0.55 + 0.45 * tan(atan2(var(--sx, 0px), 9px))) * (1 - 0.8 * var(--dark, 0)));
+  translate: round(calc(var(--ex, 0) * -0.5px), 2px) round(calc(var(--ez, 0) * 0.3px), 2px);
+  pointer-events: none;
+}
+.sheen {
+  inset: -4% -10% -4% 30%;
+  opacity: calc((0.55 - 0.45 * tan(atan2(var(--sx, 0px), 9px))) * (1 - 0.8 * var(--dark, 0)));
+  scale: -1 1;
+}
+
+/* ---- what holds them ---- */
+
+.tape {
+  position: absolute;
+  pointer-events: none;
+}
+/* a brass tack; the paper is pressed in a little round it */
+.tack {
+  left: calc(50% - 24px);
+  top: -11px;
+  width: 48px;
+  height: 48px;
+  background: url(wall/paper/pin.webp) 50% / 18px no-repeat, url(wall/paper/pin-round.webp) 0 0 / 100% 100%;
+}
+/* a strip of paper tape over the edge of the print, torn off by hand */
+.strip {
+  left: calc(50% - 54px);
+  top: -20px;
+  width: 108px;
+  height: 40px;
+}
+.strip-0 {
+  background: url(wall/paper/tape-0.webp) 0 0 / 100% 100%;
+}
+.strip-1 {
+  background: url(wall/paper/tape-1.webp) 0 0 / 100% 100%;
+}
+.strip-2 {
+  background: url(wall/paper/tape-2.webp) 0 0 / 100% 100%;
+}
+
+/* the small picture of a print, for the box */
+.thumb[src^="/assets/"] {
+  padding: 3px;
+  background: #fbf9f4;
+  border-radius: 1px;
+  box-shadow: 0 0.5px 1px rgb(36 20 8 / 0.35), 1px 3px 4px rgb(36 20 8 / 0.2);
+}

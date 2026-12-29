@@ -1,0 +1,72 @@
+# The room on a Linux computer: the room itself, HTTPS in front of it, and a relay for calls that find no direct way.
+# `bash scripts/deploy.sh room.example.org` writes the settings (.env) and starts it. By hand: copy .env.example to .env,
+# fill it in, and `docker compose up -d --build`. docs/setup-server.md has the whole of it.
+name: room
+
+x-log: &log # (one that stays small by itself: a full disk would be the end of the room)
+  logging:
+    driver: local
+
+services:
+  room:
+    <<: *log
+    image: room
+    build: .
+    restart: unless-stopped
+    environment:
+      ROOM_URL: https://${ROOM_ADDRESS:?is missing. Run scripts/deploy.sh, or copy .env.example to .env and fill it in}${HTTPS_PORT:+:}${HTTPS_PORT:-}
+      ROOM_ACT_URL: https://${ROOM_ADDRESS}:${HTTPS_ACT_PORT:-8443}
+      ROOM_TURN_URLS: turn:${ROOM_ADDRESS}:${RELAY_PORT:-3478}?transport=udp,turn:${ROOM_ADDRESS}:${RELAY_PORT:-3478}?transport=tcp
+      ROOM_TURN_SECRET: ${RELAY_SECRET:?is missing. Run scripts/deploy.sh, or copy .env.example to .env and fill it in}
+      ROOM_STUN_URLS: ${STUN_URLS-stun:${ROOM_ADDRESS}:${RELAY_PORT:-3478}}
+      ROOM_ASKS_A_DAY: ${ASKS_A_DAY:-}
+      ROOM_HELPER_MODEL: ${HELPER_MODEL:-}
+      ROOM_HELPER_EFFORT: ${HELPER_EFFORT:-}
+      ROOM_MAP_TILES: ${MAP_TILES:-}
+      ROOM_MAP_FINDER: ${MAP_FINDER:-}
+      ROOM_MAP_CREDIT: ${MAP_CREDIT:-}
+      TZ: ${TZ:-}
+    volumes:
+      - data:/data
+    ports: # for this computer alone: the outside comes in through `web`, or through `tailscale serve`
+      - 127.0.0.1:4477:4477
+      - 127.0.0.1:4478:4478
+
+  web:
+    <<: *log
+    image: caddy:2
+    labels:
+      files: ${FILES:-} # (scripts/deploy.sh sums up what is in deploy/, so that a change there is a change here)
+    profiles: [domain]
+    restart: unless-stopped
+    environment:
+      ROOM_ADDRESS: ${ROOM_ADDRESS}
+      ROOM_CERTIFICATE: ${ROOM_CERTIFICATE:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro,z
+      - certificates:/data
+    ports:
+      - 80:80
+      - 443:443
+      - 8443:8443
+
+  relay:
+    <<: *log
+    image: coturn/coturn:4.19
+    labels:
+      files: ${FILES:-}
+    restart: unless-stopped
+    environment:
+      ROOM_ADDRESS: ${ROOM_ADDRESS}
+      RELAY_ADDRESS: ${RELAY_ADDRESS:-}
+      RELAY_SECRET: ${RELAY_SECRET}
+    volumes:
+      - ./deploy/relay.sh:/relay.sh:ro,z
+    entrypoint: [bash, /relay.sh]
+    ports: # (the many that calls go through in there are never used from outside)
+      - ${RELAY_PORT:-3478}:3478/udp
+      - ${RELAY_PORT:-3478}:3478/tcp
+
+volumes:
+  data:
+  certificates:

@@ -1,0 +1,11 @@
+{
+  "name": "Map",
+  "icon": "⌖",
+  "w": 640,
+  "h": 510,
+  "single": true,
+  "net": {
+    "img": ["https://tile.openstreetmap.org"],
+    "connect": ["https://nominatim.openstreetmap.org"]
+  }
+}

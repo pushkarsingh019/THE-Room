@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Watch</title>
+    <link rel="stylesheet" href="/kit/kit.css?v=__V__" />
+    <style>
+      body {
+        background: #000;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      #player,
+      #stage iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .cover {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 20px;
+        text-align: center;
+        /* a screen that is off: black glass, with a little of the room in it */
+        background:
+          linear-gradient(112deg, rgb(255 246 232 / 0.085), rgb(255 246 232 / 0.03) 21%, rgb(255 246 232 / 0) 34%),
+          linear-gradient(248deg, rgb(255 246 232 / 0.06), rgb(255 246 232 / 0.018) 16%, rgb(255 246 232 / 0) 27%),
+          linear-gradient(#0b0a0b, #131112);
+        color: rgb(255 248 238 / 0.86);
+      }
+      .cover p {
+        margin: 0;
+        max-width: 30em;
+        font-weight: 500;
+      }
+      .cover .big {
+        margin-bottom: 4px;
+        font: 450 30px/1.1 var(--font-body);
+        letter-spacing: -0.015em;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+        width: min(420px, 100%);
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        height: 42px;
+        border: 1px solid rgb(255 248 238 / 0.3);
+        background: rgb(255 248 238 / 0.09);
+        color: #fff8ee;
+        padding: 0 14px;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      input::placeholder {
+        color: rgb(255 248 238 / 0.62);
+      }
+      .cover button {
+        border: 0;
+        background: rgb(255 248 238 / 0.88);
+        color: var(--ink);
+      }
+      .cover button:hover {
+        background: #fff8ee;
+      }
+      a {
+        color: #fff8ee;
+        font-weight: 600;
+        text-underline-offset: 0.2em;
+      }
+      .chip {
+        position: absolute;
+        left: 50%;
+        top: 14px;
+        transform: translateX(-50%);
+        border: 1px solid rgb(255 248 238 / 0.22);
+        border-radius: 21px;
+        background: rgb(20 17 15 / 0.82);
+        color: var(--lit);
+        padding: 9px 19px 10px;
+        font-size: 16px;
+        white-space: nowrap;
+      }
+      .chip:hover {
+        background: rgb(20 17 15 / 0.96);
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="player"></div>
+      <div class="cover" id="message" hidden>
+        <p id="message-text"></p>
+        <a id="message-link" target="_blank" rel="noopener" hidden>open it on YouTube</a>
+      </div>
+      <div class="cover" id="empty" hidden>
+        <p class="big">what shall we watch?</p>
+        <form id="link-form">
+          <input id="link" placeholder="paste a YouTube link" aria-label="YouTube link" inputmode="url" autocomplete="off" />
+          <button class="solid">watch</button>
+        </form>
+        <p id="bad" hidden>That doesn't look like a YouTube link.</p>
+      </div>
+      <button class="chip" id="sound" hidden>tap for sound</button>
+      <button class="chip" id="join" hidden>tap to watch along</button>
+    </div>
+    <script type="module" src="main.js?v=__V__"></script>
+  </body>
+</html>

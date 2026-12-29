@@ -1,0 +1,20 @@
+/* it lies over the whole screen, whatever the room is doing (run.ts moves it back into place) */
+.front { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: 0 0; }
+/* in front of the people (.seats) and of all that hangs on the wall; words, pointers and buttons stay over it */
+.front, .flat-piece.on-table { z-index: 2147482450; }
+
+/* a button for the keyboard where each piece is painted; a mouse or a finger goes by the shape itself (decorate/hands.ts) */
+.piece-keys { position: absolute; left: 0; top: 0; z-index: 2147482460; }
+.piece-key { position: absolute; pointer-events: none; border-radius: calc(10px * var(--k)); }
+.piece-key:focus-visible { outline-width: calc(2.5px * var(--k)); outline-offset: calc(3px * var(--k)); }
+.flat-piece { position: absolute; pointer-events: none; }
+
+/* the picture of a kind, and the colour it wears laid over just the part that wears it */
+.piece-pic { position: relative; display: block; width: 100%; aspect-ratio: 1; isolation: isolate; }
+.piece-pic img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.piece-pic i { position: absolute; inset: 0; mix-blend-mode: multiply; mask-size: contain; -webkit-mask-size: contain; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-position: center; -webkit-mask-position: center; }
+.piece-pic.thumb { width: 52px; border-radius: 0; overflow: visible; }
+
+.stage[data-over="grab"], .stage[data-over="grab"] * { cursor: grab; }
+.stage[data-over="press"], .stage[data-over="press"] * { cursor: pointer; }
+.stage.dragging[data-over="grab"], .stage.dragging[data-over="grab"] *, .stage.dragging[data-over="press"], .stage.dragging[data-over="press"] * { cursor: grabbing; }

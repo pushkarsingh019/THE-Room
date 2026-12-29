@@ -1,0 +1,18 @@
+# What art/fetch.py fetches from polyhaven.com (all CC0), and how fine: everything the room and its furniture are made
+# from, and nothing else. art/README.md says what each is for; tests/unit/scans.test.ts holds the two together.
+calathea_orbifolia_01 4k
+food_apple_01 4k
+food_pears_asian_01 4k
+food_pomegranate_01 4k
+lemon 4k
+american_walnut_veneer 4k
+european_walnut_veneer_04 4k
+farm_soil 4k
+herringbone_parquet 4k
+hessian_230 4k
+oak_veneer_05 4k
+oak_wood_planks 4k
+painted_plaster_wall 4k
+poly_wool_herringbone 4k
+rough_linen 4k
+wood_floor 4k

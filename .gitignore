@@ -1,0 +1,37 @@
+node_modules
+/dist
+*.log
+__pycache__
+/tests/e2e/shots
+
+# What is somebody's own: the room's data (keys, notes and photos are in it), its settings, and links that open a room
+/data
+/.devdata
+/backups
+/room-20*
+# (the photos are in a folder of this name, whatever a copy of a room is called)
+assets/
+*.tar.gz
+*.zip
+*.db
+*.db-shm
+*.db-wal
+*.db.*
+.env
+.env.*
+.env~
+!.env.example
+config.env
+*compose.override.y*ml
+helper-key.json*
+*link.txt
+*links.txt
+*.pem
+*.key
+
+# What a computer, an editor or an agent leaves lying about
+.before-poster
+.DS_Store
+.vscode
+.idea
+.claude/settings.local.json
